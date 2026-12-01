@@ -513,7 +513,13 @@ User interface
     MAIN and the output were never affected.
   - `docs/CHANGES.md` there lists every change against 1.20: phase 5 USB audio, phase 7 menu items, phase 8D
     custom IRs.
-- Both are marked as unofficial, test-only and not supported by ZOOM. Both credit thammer/stomphacks,
+- Analysis: https://github.com/matheusbrasil/firmware-ms60bplus-analysis (MIT): this report, the notes, name
+  tables and tools.
+  - Added guides for the safe path, adding features (phases 5, 7 and 8D as worked examples) and working with AI
+    agents, a feature index, a tools guide, and tools/extract_main.py.
+  - No decompiled code, listings, rendered bitmaps or binaries.
+- All three repositories link to each other.
+- All are marked as unofficial, test-only and not supported by ZOOM. All credit thammer/stomphacks,
   thammer/zoom-explorer and mungewell/zoom-zt2 for what was taken from them.
 
 ### MIDI control compared with the MS-80IR+ (notes/midi_compare.md)

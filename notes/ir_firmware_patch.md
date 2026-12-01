@@ -4,7 +4,8 @@
 13). CUSTOMIR1-3 (ids 0900A002-4, SFX) are installed with the v2 FIR kernel at dspload 68 (section 16), confirmed
 by ear. IRs: CUSTOMIR1 = Hartke45XL-D112-Cap-1in, CUSTOMIR2 = SL_Sunn_215_C, CUSTOMIR3 = SL_Ampeg_115-410_C.
 They are managed with the CustomIR Manager (section 15). Both the effects and the firmware are published on
-GitHub for community testing; the firmware only as a patcher, with no ZOOM code (section 17). Nothing is open. Sections 1-12 are the history of how
+GitHub for community testing; the firmware only as a patcher, with no ZOOM code. The whole analysis is public too
+(section 17). Nothing is open. Sections 1-12 are the history of how
 phase 8 got there; where they disagree with later sections, the later ones hold.
 
 Base: phase-7 image build/usbmenu2/main_usbmenu2.bin, so the USB audio interface (phase 5) and the USB MONITOR /
@@ -314,4 +315,17 @@ only work on the community test firmware. Repositories are MIT (Matheus Brasil).
   - thammer/zoom-explorer: SysEx protocol facts used in the analysis (no code);
   - mungewell/zoom-zt2, which both build on;
   - `zic.py`, from the user's duke-di.
+- Analysis (2026-12-01): https://github.com/matheusbrasil/firmware-ms60bplus-analysis (local
+  `zoom firmware/firmware-ms60bplus-analysis`, MIT, commit a2bb4a7). It mirrors work/:
+  - REPORT.md, the 22 notes, 14 names_*.tsv tables, the DSP tables and 60 tools plus the Ghidra loaders;
+  - five new guides in docs/: SAFE_PATH, ADDING_FEATURES, AI_AGENTS, FEATURE_INDEX, TOOLS;
+  - a new tools/extract_main.py, which takes payload, MAIN and INFO out of an official updater with byte-sum
+    checks. Its output is identical to main_img.bin, payload_BIN144.bin and ms80/main_img.bin.
+
+  Left out: decompiler output (notes/abi_loader.txt, fw*.c), disassembly listings, the 118 rendered UI bitmaps,
+  the user's patch list, REPORT_history.md and every binary. The staged files were scanned for binaries,
+  decompiled code and personal data: none found.
+  - The repo is a snapshot of work/. When REPORT.md or the notes change here, it needs syncing.
+- Cross-links: the firmware repo (020fe96) and customir (9d96e4e) link to the analysis repo. customir's tag v1.0
+  was moved to 9d96e4e at the user's request; its release assets are unchanged.
 
