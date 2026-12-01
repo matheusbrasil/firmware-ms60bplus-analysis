@@ -1,0 +1,55 @@
+address	proposed_name	conf	purpose
+c026f194	rhythm_pattern_table	V	68 pattern records, 0x7C bytes each (name, 9 sample names, num, den, bars, stream ptr)
+c028a710	rhythm_pattern_order	V	68 pointers to pattern records in user-facing order
+c028b9a0	rhythm_countin_streams	V	6 one-bar click streams by time signature
+c02733a8	rhythm_level_gain_q31	V	16 Q31 gains indexed by event level
+c0268dd0	rhythm_param_table	V	built-in rhythm effect params: OnOff, Rhythm, PATTERN 0-67, Count 0-1
+c021c25c	rhythm_kernel	V	rhythm audio kernel: mixes 9 sample voices into the bus
+c021c144	rhythm_voice_fetch	V	steps each voice through its 16-bit sample into 0xC01AB938
+c0213f64	rhythm_init	I	init handler of the rhythm effect (Rhythm param record)
+c0213e8c	rhythm_onoff	I	on/off handler of the rhythm effect
+c0213e68	rhythm_pattern_edit	I	PATTERN edit handler
+c0213e38	rhythm_count_edit	I	Count (precount) edit handler
+c0234ee0	rhythm_pattern_label	I	PATTERN value display
+c0234f04	rhythm_count_label	I	Count value display
+c022ca00	rhythm_pattern_den	V	denominator of pattern N
+c022ca20	rhythm_pattern_num	V	numerator of pattern N
+c022ca40	rhythm_pattern_rec	V	record pointer of pattern N
+c022cb44	rhythm_pattern_bars	V	bar count of pattern N
+c022ca54	rhythm_countin_stream	V	picks the count-in stream for pattern N's time signature
+c02234c0	rhythm_load_samples	V	loads the 9 slot samples of pattern N by filename
+c02233c0	rhythm_load_file	V	filelength/open/read/close one sample file
+c022344c	rhythm_publish_voices	V	copies {ptr,len} per slot to 0xC028B018
+c0230fe0	rhythm_trigger	V	event -> voice gain and restart (0xFF = all off)
+c0213b20	fx_slot_set_coef	V	write a coefficient word of an effect slot
+c0213b38	fx_slot_set_state	V	write a state word of an effect slot
+c0213b90	rhythm_find_slot	V	chain slot holding the rhythm effect (needs feature flag 7)
+c01f17e4	feature_flag	V	read feature flag N (table 0xC028B2A8)
+c01fd440	rhythm_select_start	V	select pattern, load samples, set up the sequencer
+c01fd370	rhythm_reset_counters	V	clear tick/beat/bar counters
+c01fdbb8	rhythm_sequencer_step	V	consume pending ticks and fire due events
+c01fd944	rhythm_beat_counter	V	12-tick beat counter, bar counter, beat/looper events
+c01fd764	rhythm_start_after_countin	I	called at the end of the count-in
+c0227bec	tempo_clock_tick	V	phase accumulator: 12 ticks per beat from the sample counter
+c0227b80	tempo_clock_sync_on	V	select synced (loop-length) mode
+c0227be0	tempo_clock_sync_off	V	select free-running mode
+c0227b8c	tempo_clock_set_sync	V	set increment/threshold for synced mode
+c01ff9b4	audio_sample_counter_tick	V	adds 16 to the sample counter each audio block
+c01fc20c	tempo_get	V	read the running tempo 0x11F03FD0
+c01fbef0	tempo_set_raw	V	write the running tempo
+c02242a4	tempo_set	V	set tempo: patch edit buffer, running tempo, editor echo, dirty
+c02242e4	tap_tempo	V	tap tempo: 4-tap ring, 40-250 BPM
+c01d7058	bpm_knob_step	V	BPM screen knob step handler
+c01d7090	bpm_knob_accel	V	BPM screen accelerated encoder handler
+c022cc28	tempo_led_blink	V	beat indicator from the 1 ms task
+c020ed98	tempo_echo_editor	V	send slot 100 param 2 (tempo) to a connected editor
+c01c0cf0	tempo_send_param	V	builds the tempo parameter message
+c0212620	ctx_note_ms	V	ctx+132 host service: note length in ms at the current tempo
+c02126c8	ctx_note_samples	V	ctx+136 host service: note length in samples
+c0212458	looper_sync_tempo_clock	V	loop length from tempo; puts the clock in synced mode
+c0216a94	patch_load	V	patch load; sets the running tempo from the patch
+c0212620	ctx_tempo_note_ms	V	ctx+132: note length (1/100 ms) for table entry n at current BPM, halved until <= max*100
+c02126c8	ctx_tempo_note_samples	V	ctx+136: same in samples, limit max*441/10
+c02672e0	tempo_note_table	V	71 x {w0,w1,w2}: 1/16, 1/8T, dotted 1/16, 1/8, 1/4T, dotted 1/8, x1, x1.5, x2..x64
+c01e424c	sysex_settings_tempo	V	slot-100 sub 2: set tempo via c02242a4, redraw on change
+c02242a4	set_tempo	V	if changed: edit buffer, 0x11F03FD0, mark edited; no range check

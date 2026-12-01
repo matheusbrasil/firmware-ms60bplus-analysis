@@ -1,0 +1,34 @@
+c01da4a0	tuner_type_name	V	returns tuner type string: c026dfb0 + 10*(type + 7*set)
+c01da4d2	tuner_output_name	V	returns BYPASS/MUTE string at c02752b8 + 7*idx
+c01da4ec	tuner_calib_text	V	formats calibration 430+idx Hz
+c01c2cd0	sysex_64_dispatch	V	handler for SysEx command 64 (sub-command byte at msg+5)
+c01c1378	msgq_post	V	append {target,type,arg,msg} to ring at 0xC018C2D0, signal event 0x2A
+c01c3040	msgq_fetch	V	consume ring entries for the main UI loop
+c0291b58	is_bass_set	V	returns 1 on MS-60B+ (selects bass tuner tables)
+c0231900	task_tuner_service	V	TunerService task body: sleep 2, effect service callbacks, estimator
+c0293800	audio_tuner_detect	V	stage 11: filtered zero-crossing interval detector into ring 0x11F02FA4
+c0236900	tuner_detect_init	V	copies per-set analysis coefficients to 0x11F02F50, clears state
+c01ee8d0	tuner_estimate	V	groups intervals into periods, averages, picks note/octave
+c01ee750	tuner_period_match	V	|diff| < 26 samples
+c01ee770	tuner_needle	V	deviation vs expected period -> needle 0..52 (26 = in tune)
+c01ee694	tuner_build_tables	V	rebuilds needle tables for all sets/octaves/notes; on boot and CALIB change
+c01ee3e4	tuner_build_entry	V	computes one table entry (pow 2^(1/12), ref 430+CALIB, 44100)
+c01ee350	tuner_needle_to_cents	V	needle position -> cents (-50 = no note)
+c01ee22c	tuner_reset	V	clears lock, sum, count
+c01ee244	tuner_init_state	V	note 12, octave 3, timeout 500
+c01ee2d0	tuner_init	V	clears pitch log, resets
+c01ee284	tuner_display_reset	V	display note 12, clears indicator words
+c01ee2f0	tuner_enter_reset	I	reset on entering tuner mode
+c01eef94	tuner_apply_type	V	chromatic / string-type matching, FLAT, indicator state
+c01eeee8	tuner_draw	I	draws needle and note/string
+c01fc124	get_tuner_type	V	store 100 field 11 (0x11F03F6C)
+c01fc138	get_tuner_output	V	store 100 field 9 (0x11F03F64), 0 BYPASS / 1 MUTE
+c01fc150	get_tuner_flat	V	store 100 field 12 (0x11F03F70), 0-3 semitones
+c01fc168	get_tuner_calib	V	store 100 field 10 (0x11F03F68), 430+v Hz
+c021aee8	tuner_mode_enter	V	UI mode 4 entry
+c021aeb0	tuner_apply_output	V	selects mute or bypass ramps by output setting
+c01f8f84	tuner_output_mute	V	ramps 0x11F03230 -> 0, 0x11F03234 -> 1
+c01f8fd0	tuner_output_bypass	V	ramps 0x11F03230 and 0x11F03234 -> 0
+c01f8e60	tuner_output_restore	V	ramps gains back, re-runs slot on/off handlers
+c0229fd0	gain_ramp	V	ramp float at addr to target at rate (705.6)
+c0234020	udiv	V	unsigned 32-bit divide

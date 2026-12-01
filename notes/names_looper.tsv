@@ -1,0 +1,39 @@
+address	proposed_name	conf	purpose
+c02389e0	lp_mono_dll_entry	V	built-in MONO-LP (0x1F000010) descriptor filler
+c0238a20	lp_stereo_dll_entry	V	built-in STEREO-LP (0x1F000020) descriptor filler
+c0268b30	lp_mono_param_table	V	MONO-LP 6 x 56-byte parameter records
+c0268c80	lp_stereo_param_table	V	STEREO-LP parameter records
+c01e3244	lp_mono_audio_kernel	V	MONO-LP audio function (SPLOOP)
+c01e26a0	lp_stereo_audio_kernel	V	STEREO-LP audio function
+c0223cd4	lp_init	V	looper _init: mode, state reset, re-apply params
+c0223c30	lp_set_mode_by_id	V	sets mono/stereo and time limits by effect ID
+c01f5db4	lp_state_reset	V	resets looper state, calls layout
+c01f5c38	lp_layout_memory	V	computes pre-roll ring, loop and undo regions
+c0296644	lp_status	V	16-bit looper status word
+c0296646	lp_status_prev	V	previous status for change detection
+c02160c0	lp_status_label	V	status -> NO_DATA/PRECOUNT/REC/PLAY/ODUB/STOP/FINISH/FADE OUT
+c0238ba0	lp_post_event	V	post an event to the looper mailbox
+c029517c	lp_event_table	V	22-entry LooperUI dispatch table
+c01f45d4	lp_ui_dispatch_ev3	V	LooperUI loop body (pend + dispatch), event 3 entry
+c01f4298	lp_on_footswitch	V	event 0: main REC/PLAY/ODUB toggle
+c01f3c38	lp_stop	V	stop applying the Stop mode
+c01f3e0c	lp_undo_redo	V	undo/redo toggle
+c01f4000	lp_clear	V	clear the loop
+c01f418c	lp_rec_to_play	V	event 10: recording reached its length
+c01f4150	lp_finish_done	V	event 11: FINISH completed
+c01f4270	lp_precount_done	V	event 6: PRECOUNT -> REC
+c01f4230	lp_armed_start	V	event 7: armed -> REC
+c01f41cc	lp_resume_at_bar	V	event 9: STOP -> PLAY at the bar
+c01f5ad0	lp_end_rec_synced	V	end recording at the bar, back-date via the ring
+c01f5ef4	lp_end_rec_manual	V	end recording, 1.5 s minimum
+c01f58f0	lp_set_length_from_tempo	V	loop length from Time param and tempo
+c0236500	lp_audio_event_task	V	LooperAudioEv task: audio bits 1/2/4 -> events 13/10/11
+c021b6a8	fs_press_slot_action	V	footswitch press; looper slot -> event 0 (or 3)
+c021b86c	fs_release_slot_action	V	footswitch release; looper slot -> event 1
+c021b8f0	fs_hold_blocks_tuner	V	returns 1 for looper slots so the hold does not open the tuner
+c021b950	lp_patch_change_event	V	posts event 2
+c023114c	lp_time_label	V	MANUAL / quarter-note x1..x64
+c02311a4	lp_stop_label	V	INSTANT / FINISH / FADE OUT
+c0231100	lp_undo_label	V	OFF / ON
+c02758a8	mem_region_table	V	{start,end,size} x7: six slot delay regions + looper base stub
+c01ae100	lp_buf_base	V	looper base pointer (copied from region entry 6)

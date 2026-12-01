@@ -1,0 +1,57 @@
+c024b628	ir_effect_table	V	80 x 0x1C: id 0x1B000010+n, name "IR  n", file "IRn.ZD2" (virtual)
+c01c63a4	fx_list_build	V	effect-list builder; registers present IR ids, category 27, dspload 83.0 into 0xC0199A80[]
+c01c4eec	fx_loader	I	effect loader (60B FUN_c01cb9cc); IR-id branch c01c56f4 sets class 0x1B and entry c0219ac0 without file I/O
+c0219ac0	irfx_dll_entry	V	built-in IR effect descriptor: 6 params, table 0xC0263830, image info 0xC02913B0
+c0263830	irfx_param_table	V	OnOff, IR, LO(100/50), HI(100/50), BAL(200/200), VOL(510/270)
+c01fe36c	irfx_onoff	V	param 0 handler
+c01fea48	irfx_init	V	param 1 handler: copy 100 B coeffs from 0xC025D35C, clear 176 B state, load IR, run edit handlers
+c01fe5c8	irfx_load_ir	V	id -> slot n via c024b628; c01d0470(n, ctx[63]); fallback two unit impulses at [0x7FF],[0xFFF]; c01fe52c
+c01fe52c	irfx_set_mode	V	coeff[24]=mode, clear FIR history ctx[63]+0x4000 (0x4080 B), timer callback
+c01fe6e8	irfx_lo_edit	V	param 2 handler (meaning I: EQ)
+c01fe7d8	irfx_hi_edit	V	param 3 handler (meaning I: EQ)
+c01fe908	irfx_bal_edit	V	param 4 handler: two gains via ctx[30], ramps coeff+0x40/0x44
+c01fe434	irfx_vol_edit	V	param 5 handler
+c0297120	irfx_kernel_stub	V	B c02936b4 (kernel pointer of param record 1)
+c02936b4	irfx_kernel	V	IR effect audio kernel: EQ + FIR on ctx[63]; mono 2048 or stereo 2x1024 by coeff[24]
+c02935c0	fir2048_block	V	memmove 0x2000 history via ctx[43], append 16 samples, call c0292ca0 with 0x800 taps
+c0293638	fir1024_block	V	same with 0x1000 history / 0x400 taps
+c0292ca0	fir_core	V	direct float FIR (hist, coef, ntaps, nout=16), ~2 MAC/cycle
+c01d0470	ir_load_slot	V	counterpart of 60B c01dd048: n<80, buf!=0, read IR%03d.ZIR 0x4000 B; 0/2/3/5
+c01cf6cc	ir_file_read	V	sprintf IR%03d.ZIR into 0xC02927C8, read 0x4000 B
+c01ced38	ir_file_name	V	sprintf "IR%03d.ZIR"
+c01cf1e8	ir_boot_init	V	create/verify IR_INFO, INFBKUP, DUMMY.WAV, IR000..079.ZIR; rebuild bitmap; ready flag 0xC019BF20=1
+c01ceef0	file_ensure	V	create file with zeros if missing (-1 err, 1 created)
+c01ceec4	file_write_entry	V	write file-table entry (unlink, create, write); before writing IR_INFO it copies the current IR_INFO file to INFBKUP (c01ced6c)
+c01cef8c	ir_info_restore	V	read INFBKUP.BIN into 0xC019BF24 and rewrite IR_INFO.BIN
+c01cf094	ir_present	V	test bit n of bitmap 0xC019BF24
+c01cf0d4	ir_name_get	V	copy 21-B name 0xC019BF64+n*21; returns 0 if present
+c01cf14c	ir_bit_set	V	set presence bit
+c01cf184	ir_bit_clear	V	clear presence bit
+c01cf1c4	ir_name_clear	V	zero 21-B name
+c01cf420	ir_delete	V	clear bit+name, write IR_INFO (SysEx 64 4A)
+c01cf4a8	ir_import_begin	V	state=2, delete DUMMY.WAV (SysEx 64 21)
+c01cf4e0	ir_store	V	write IR%03d.ZIR from 0xC015C7D0 (16 KB), name, bit, IR_INFO
+c01cf590	ir_rename	V	set name+bit only (64 27 without SOURCE.WAV)
+c01cf638	wav_source_read	V	read SOURCE.WAV up to 0x28000 B into 0xC00A0000; -2 not found
+c01cf878	wav_parse	V	RIFF/WAVE; fmt 1 or 3(32-bit); 1-2 ch; 44.1/48/88.2/96/176.4/192 kHz; 16/24/32 bit
+c01cfbb4	wav_to_float	V	one channel PCM/float -> float work buffer 0xC0146000
+c01cfeec	wav_decimate	V	/2 (88.2,96k) or /4 (176.4,192k) with 5th-order IIR low-pass
+c01cf750	wav_48_to_441	V	linear-interpolation resampler, step 48000/44100, 2048 outputs
+c01d0150	ir_convert_channel	V	to-float, decimate, resample, time-reverse 2048, 128-tap fade if truncated
+c01d0294	ir_import	V	SysEx 64 27 worker: slot<80, convert 1-2 ch, mono duplicated, store, cleanup
+c01d0270	ir_import_cleanup	V	delete SOURCE.WAV, recreate DUMMY.WAV
+c01bb3e0	sysex_64_27	V	slot 2x7, 20-char name -> c01d0294; status 00/0E
+c01bab34	sysex_64_4a	V	slot 2x7 -> c01cf420; status 00/0E
+c01bb550	sysex_64_21	V	-> c01cf4a8; status 00/01
+c01bc484	sysex_64_dispatch	V	0x64 sub-command dispatcher, tables 0xC029F660/684/6E0
+c01cec74	cab_load	V	60B FUN_c01dbbe4 counterpart: "<name>.ZIR" into ctx[63]; fallback 6 x 1024 unit impulses
+c01f08cc	chain_cab_setup	V	60B FUN_c01f89d4 counterpart: 3 slots; cab only if no active IR; +0x10 handler with flag
+c01cb918	chain_has_active_ir	V	any of 3 slots holds an active category-27 effect
+c01cb970	cab_flag	V	0 if IR active else 2 (passed to descriptor +0x10)
+c01f0888	desc_handler10_call	V	60B FUN_c01f8990 counterpart
+c01eecb4	slot_is_ir	V	category(slot)==27
+c020a498	ctx_fill	V	65-word ctx at 0x11F00DD0; [63]=0xC0284400 IR/cab buffer, [64]=0x11F008C0
+c020a824	ctx_get	V	returns 0x11F00DD0
+c020a478	inst_get	V	0x11F00D70 + k*0x18
+c0222f40	ir_mode_get	V	word 0xC01A8404 (set at init from GPIO bit 88 via c029c1f4; meaning ?)
+c01c7344	fx_dspload_get	V	dspload by id from 0xC0199A80[]

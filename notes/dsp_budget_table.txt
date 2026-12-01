@@ -1,0 +1,101 @@
+# per-effect static estimate of one 16-sample audio call (tools/dsp_est.py); dspload from the INFO section
+file      name        group      class dspload   cycles static   host loops  kernel                             flags
+160_COMP  160 Comp    DYNAMICS       0   31.58     7027    502     64     2  Fx_DYN_160_Comp                    trip?
+AC370_1U  AC 370      BASS AMP      80  126.94   408513   1210     16    15  Fx_BAMP_AC370                      sploop-trip?,trip?
+AG750_1U  AG 750      BASS AMP      80  119.40    37178   1393     16    14  Fx_BAMP_AG750                      sploop-trip?,trip?
+AIR5G     AirReverb   REVERB         0   16.00     1862    137      0     1  Fx_REV_Air                         -
+ANDLY_M   AnalogDly   DELAY          0   13.74     2131    228      0     2  Fx_DLY_AnalogDly                   sploop-trip?
+A_FILTER  A-Filter    FILTER         0   18.05     7351    496      0     2  Fx_FLT_A_Filter                    trip?
+B15N_1U   FlipTop     BASS AMP      80  103.56    28481   1160     16    14  Fx_BAMP_B15N                       sploop-trip?,trip?
+BASS_BB   BBB Pre     PREAMP         0   34.45    13216      8      0     0  BASSPREAMP_Bass_BB                 no-loop,sploop-trip?,trip?
+BASS_PHA  BassPhase   MODULATIO      0   24.61     5499    528      0     2  Fx_MOD_StonePha                    sploop-trip?
+BA_CRY    Bass Cry    FILTER         0   24.20     4460    305     16     1  Fx_FLT_Ba_Cry                      trip?
+BA_DRV1U  Bass DRV    PREAMP         0   26.14     7339   1134      0    13  Fx_DRV_BASS_DRIVER                 sploop-trip?,trip?
+BA_FZSML  BaFzSmile   DRIVE          0   31.58    10727     12      0     0  Fx_BASSDRV_B_FzSmile               no-loop,sploop-trip?,trip?
+BA_GEQ1U  BassGEQ     FILTER         1   13.53     2655    451      0     9  Fx_FLT_GEQ                         sploop-trip?,trip?
+BA_METAL  BassMetal   DRIVE          0   29.94    10727     13      0     0  Fx_BASSDRV_Ba_Metal                no-loop,sploop-trip?,trip?
+BA_OCTFZ  BassOctFZ   DRIVE          0   64.80    25425   1358      1    11  Fx_DRV_BassOctFuzz                 no-loop,sploop-trip?,trip?
+BA_PEQ    BassPEQ     FILTER         0   10.46     1289    104      0     1  Fx_PEQ                             trip?
+BA_PRE    SB Preamp   PREAMP         0   43.88    16321     11      0     0  Fx_BASSPREAMP_Bass_Pre             no-loop,sploop-trip?,trip?
+BA_TSDRV  BassTsDRV   DRIVE          0   23.25     7194   1069      0    15  Fx_DRV_Ba_TS_DRV                   sploop-trip?,trip?
+BBB_OD    BlueB DRV   DRIVE          0   46.75    17036   1005      0    11  Fx_DRV_BLUE_BERRY_BASS_OD          sploop-trip?,trip?
+BLACKOPT  BlackOpt    DYNAMICS       0   27.15     3289    400     32     6  Fx_DYN_BlackOpt                    sploop-trip?,trip?
+BMN1001U  B-MAN100    BASS AMP      80  120.66    25633   1564     16    24  Fx_BAMP_BMAN100                    sploop-trip?,trip?
+BOMBER    Bomber      SFX            0   21.12     5008    493     16     4  Fx_SFX_Bomber                      trip?
+BRGTHALL  BrghtHall   REVERB         0   27.07     4996    317      0     4  Fx_REV_Hall                        sploop-trip?
+BRGTROOM  BrghtRoom   REVERB         0   24.61     4996    317      0     4  Fx_REV_Room                        sploop-trip?
+BSTDSYN   BassSynth   SYNTH          0  130.71      206     22      9     0  Fx_FLT_SUB_Splitter_init           no-loop
+BSYNTLK   BaTalkSyn   SYNTH          0  139.51    34217    865     17    10  Fx_SFX_SYNTLK2                     sploop-trip?,trip?
+B_ATWAH   BassA-Wah   FILTER         0   17.74     3010    220      0     1  Fx_FLT_BaAutoWah                   -
+B_DETUNE  Ba Detune   MODULATIO      0   30.35    33951    411    512     4  Fx_MOD_Detune                      trip?
+B_MOCT    Ba AnaOct   PITCH SHI      0   42.04    10963    655      0     3  Fx_MOD_ModOctave                   trip?
+B_OCTAVE  BaOctaver   PITCH SHI      0   18.66     3474    234      0     1  Fx_MOD_Octave                      trip?
+B_OD      Bass OD     DRIVE          0   34.45    13257     13      0     0  Fx_BASSDRV_Bass_OD                 no-loop,sploop-trip?,trip?
+B_PITCH   BaMnPitch   PITCH SHI      0   26.25    17320    370    288     3  Fx_MOD_Ba_Pitch                    trip?
+B_PLYOCT  PolyOct     PITCH SHI      0   34.86     4741    401      2     9  Fx_MOD_PolyUp_LIGHT                sploop-trip?,trip?
+B_PLY_LT  PolyShift   PITCH SHI      0   34.86     4743    373      2     9  Fx_MOD_PolyUp_LIGHT                sploop-trip?,trip?
+B_ST_CHO  BassStCho   MODULATIO      0   17.23     3137    257      0     2  Fx_MOD_Ba_StereoCho                trip?
+B_VFLNG   BaVinFLNG   MODULATIO      0   18.46     2889    234      0     2  Fx_MOD_Ba_VinFLNGR                 trip?
+CLONECHO  CloneCho    MODULATIO      0   25.63     5360     55      1     1  Fx_MOD_CloneCho                    no-loop,trip?
+CRNTRI5G  TriChorus   MODULATIO      0   33.68   100631    492      0     7  Fx_MOD_CoronaTri                   sploop-trip?,trip?
+DARK_OD   Dark OD     DRIVE          0   53.32    22077   1255      0    13  Fx_DRV_DARKGLASS_B3K               sploop-trip?,trip?
+DCOMP     DYN Comp    DYNAMICS       0   14.15     2617    274      0     3  Fx_DYN_DCOMP                       sploop-trip?,trip?
+DEFRET    Fretless    SFX            0   17.64     8814    579      0     2  Fx_SFX_Defret                      trip?
+DELAY_M   Delay       DELAY          0   13.74     2131    228      0     2  Fx_DLY_Delay                       sploop-trip?
+DI5       DI-5 Pre    PREAMP         0   43.06    16321     11      0     0  Fx_BASSPREAMP_DI5                  no-loop,sploop-trip?,trip?
+DIPLUS1U  D.I Plus    PREAMP         0   28.40     8739   1171      0    13  Fx_DRV_BASS_DI_PLUS                trip?
+DJNTPR    DjentPre    PREAMP         0   57.01    14497   2122      0    29  Fx_DRV_DJENT_PRE                   sploop-trip?,trip?
+DRKPRE1U  Dark Pre    PREAMP         0   63.57    26795   1623      0    15  Fx_DRV_DARKGLASS_B7K               trip?
+DUADLY_M  DualDelay   DELAY          0   30.92    19492    754      0     8  Fx_DLY_DualDigiD                   sploop-trip?,trip?
+DUAL_CMP  DualComp    DYNAMICS       0   20.30     8142    552      0     2  Fx_DYN_DualComp                    trip?
+EBH3601U  EBH360      BASS AMP      80  116.89    36504   1669     16    16  Fx_BAMP_EBS_HD360                  sploop-trip?,trip?
+EGFLTR1U  EG Filter   FILTER         0   28.50     4475    318     32     2  Fx_FLT_SW_FILTER                   sploop-trip?,trip?
+ENV_FLTR  EnvFilter   FILTER         0   32.81     9982    678      0    10  Fx_FLT_EnvFilter                   sploop-trip?,trip?
+EPSTMP5G  EP Drive    DRIVE          0   32.40    13257     13      0     0  Fx_BASSDRV_Ba_Boost                no-loop,sploop-trip?,trip?
+EXCITER   Exciter     FILTER         0   21.74     3886    235      0     4  Fx_FLT_Exciter                     sploop-trip?,trip?
+GLAMCOMP  Glam Comp   DYNAMICS       0   28.15     8181    576     96     2  Fx_DYN_160_Comp                    trip?
+HALL5G    Hall REV    REVERB         0   27.07     4996    317      0     4  Fx_REV_Hall                        sploop-trip?
+HIGH_EQ   High EQ     FILTER         0    8.31     1024    147      0     3  Fx_FLT_HighEQ                      sploop-trip?,trip?
+HLDDLY1U  HoldDelay   DELAY          0   18.60     2441    253      0     2  Fx_DLY_HoldDelay                   sploop-trip?
+HPS       HPS         PITCH SHI      0   16.61     2917    242      0     2  Fx_MOD_HPS                         sploop-trip?
+KKFLNG1U  Kick FLNG   MODULATIO      0   17.43     3460    365      0     5  Fx_MOD_KICKFLANGER                 sploop-trip?
+LINESEL   LineSel     SFX            2    6.64     1410     70      0     2  Fx_SFX_LineSel                     trip?
+LINPRE    Clear DRV   PREAMP         0   51.68     6945   1092      0    16  Fx_DRV_LIN_PHASE_PREAMP            sploop-trip?,trip?
+LMT1176   1176 LMT    DYNAMICS       0   33.63     2911    277     48     4  Fx_DYN_LIMIT1176                   sploop-trip?,trip?
+LOOPROLL  LoopRoll    SFX            0   13.64     1882    218      0     3  Fx_SFX_LoopRoll                    sploop-trip?
+LOW_EQ    Low EQ      FILTER         0   11.07     1338    108      0     1  Fx_LowEQ                           trip?
+MBDUKE    Duke DI     AMP            0  128.00        0      0      0     0  NOKERNEL                           nokernel
+MBFETCMP  FETCOMP     DYNAMICS       0   30.00        0      0      0     0  NOKERNEL                           nokernel
+MB_COMP   MB Comp     DYNAMICS       0   52.09    25952    722     20    12  Fx_DYN_MB_COMP                     sploop-trip?,trip?
+MINIMARK  MiniMarkB   BASS AMP      80  103.06    23669   1041     48    10  Fx_BAMP_MiniMark                   sploop-trip?,trip?
+MNTONEAU  MONOTONE    BASS AMP      80  108.09    30839   1718     16    19  Fx_BAMP_POLYTONE                   sploop-trip?,trip?
+MODDLY_M  ModDelay    DELAY          0   19.07     3137    257      0     2  Fx_DLY_ModDelay                    trip?
+NYC_MUFF  NYC Muff    DRIVE          0   34.86    13018      7      0     0  Fx_DRV_NycMuff                     no-loop,sploop-trip?,trip?
+OPTCOMP   OptComp     DYNAMICS       0   31.79     3913    543     32     7  Fx_DYN_OptComp                     sploop-trip?,trip?
+PHASER    Phaser      MODULATIO      0   18.66     3030    294      0     2  Fx_MOD_Phaser                      sploop-trip?
+PH_DIST   PH+Dist     SFX            0   44.29    18895    666     16     8  Fx_SFX_PH_Dist                     sploop-trip?,trip?
+PRE73     1073 Pre    PREAMP         0   43.88    10455    999      0    10  Fx_PREAMP_PRE1073                  sploop-trip?,trip?
+RCBST5G   RC Drive    DRIVE          0   23.88     8726   1035      0    15  Fx_DRV_RCBoost                     sploop-trip?,trip?
+ROOM5G    RoomREV     REVERB         0   24.61     4996    317      0     4  Fx_REV_Room                        sploop-trip?
+RVRSDL_M  ReverseDL   DELAY          0   14.56     4145    290      0     2  Fx_DLY_ReverseDL                   trip?
+SEQFLTR   SeqFLTR     FILTER         0   21.33     4124    326      0     3  Fx_FLT_SeqFLTR                     trip?
+SLWATK    SlowATTCK   DYNAMICS       0   13.53     2041    348      0     3  Fx_DYN_SlowATTCK                   trip?
+SOLPRE    SolidPre    PREAMP         0   38.14     9858    903     16    11  Fx_PREAMP_ALPHA_PRE                sploop-trip?,trip?
+SPLITTER  Splitter    FILTER         0   13.94     1633    118      0     1  Fx_FLT_Splitter                    trip?
+SPLOPR    SpLoPre     PREAMP         0   47.58    22601    947    288    13  Fx_DRV_SuperLoPreAmp               sploop-trip?,trip?
+SPRING5G  SpringREV   REVERB         0   23.17     4996    317      0     4  Fx_REV_Spring                      sploop-trip?
+SQUEAK5G  SqueakDST   DRIVE          0   31.37    10335   1037      0    14  Fx_DRV_Squeak                      sploop-trip?,trip?
+STBGEQ1U  St Ba GEQ   FILTER         1   18.35     2985    658      0    10  Fx_ST_BA_GEQ                       sploop-trip?,trip?
+SUNN_AU   SUN CB      BASS AMP      80  142.02    35277   1846     16    27  Fx_BAMP_SUNN                       sploop-trip?,trip?
+SUPERCHO  ChorusOne   MODULATIO      0   21.12     3950    380      0     2  Fx_MOD_SuperCho                    trip?
+SVT_1U    AMPG SVT    BASS AMP      80  120.66    31703   1346     16    16  Fx_BAMP_SVT                        sploop-trip?,trip?
+SWR4001U  SMR400      BASS AMP      80  123.17    27099   1728     16    24  Fx_BAMP_SWR400                     sploop-trip?,trip?
+TAPECH_M  TapeEcho    DELAY          0   17.43     3150    264      0     2  Fx_DLY_TapeEcho                    sploop-trip?
+TE400_1U  TE400SMX    BASS AMP      80  110.60    37497   1231     16    14  Fx_BAMP_TE400SMX                   sploop-trip?,trip?
+THEVIBE   TheVibe     MODULATIO      0   24.40     5601    462      0     3  Fx_MOD_TheVibe                     trip?
+TREMOLO   Tremolo     MODULATIO      0   21.94     3899    269      0     1  Fx_MOD_FD_Trm                      trip?
+TS_BST1U  TS+Boost    DRIVE          0   34.86     8862   1214      0    11  Fx_DRV_OD_BOOST                    sploop-trip?,trip?
+VOODOO_B  VooDoo-B    DRIVE          0   46.65    20499   1021      0    11  Fx_DRV_VOODOOBASS                  trip?
+ZNR       ZNR         DYNAMICS       0   10.87     1785    441      0     6  Fx_DYN_ZNR                         sploop-trip?,trip?
+Z_SYN_1U  Z-Synth     SYNTH          0   43.06    11819    378     32     1  Fx_SFX_Z_Syn                       no-loop,trip?
+Z_TRON    Z TronFLT   FILTER         0   17.50     7351    496      0     2  Fx_FLT_Z_Tron                      trip?

@@ -1,0 +1,51 @@
+c0203108	menu_item_descriptor	V	id 0-30 -> per-item routine via table c0294F68 -> 36-byte descriptor; ids 13, 15 return 0; id > 30 returns 0
+c0203218	menu_switch_item	V	old+0x14 exit (if non-zero), STW new -> B14[301], new+0x10 enter (if non-zero), then c01d74f4
+c02030e0	menu_current_item_id	V	*B14[301] or 0xFFF
+c0203288	menu_back	V	id in {4,5,6,16,22,23,24,28,29} (usbmenu2: {2..6,16,22,23,24,28,29}) -> c0203218(1) back to the MENU list, else c021f504 leave MENU (9, 14 special)
+c02035f8	menu_mode_event	V	event 1/17 (knob press) on an item where c02035a4 says 1 -> c0203288; otherwise the current item's +0x20 key handler
+c02035a4	menu_item_press_closes	V	returns 0 for ids 1,10,12,13,17,18,19,21,26, else 1
+c0203580	menu_event_is_press	V	event code 1 or 17
+c02038c4	menu_draw_current	V	calls the current descriptor's +0x18 draw with the layer
+c02038f8	menu_item_bitmap	V	(id, 0|1|2) -> descriptor label / alt / picture; only caller c0208074 (flags 0 and 2)
+c0208028	menu_list_draw_entry	V	draws list[idx] in carousel slot A6 (slot 5 = label 40x45, others = picture 78x77, scaled); reads list base (was 0xC028AF78)
+c02081c4	menu_list_draw_row	V	draws the 3 entries around the cursor, bound by B14[145]
+c0208298	menu_list_animate	V	4-frame scroll animation between two cursor values
+c02083e8	menu_list_step	V	cursor += -1 (event 6) / +1, wraps at -1 / count-2 (B14[145])
+c02084c0	menu_list_open	V	opens list[cursor+1] via c0203218 (item 18 NEW PATCH checks c020b898 first)
+c0208534	menu_list_key	V	descriptor 1 +0x20: events 1/17 -> c02084c0, 6/8/22 -> c02083e8
+c0208590	menu_list_enter	V	descriptor 1 +0x10: once (B14[148]); if model != 1 (not MS-60B+) deletes list index 3 and sets count 19
+c0208638	menu_list_scrollbar	V	scrollbar from cursor and count B14[145]
+c02086f4	menu_list_draw	V	descriptor 1 +0x18
+c021fc00	value_screen_turn	V	knob event -> c0203308 delta, value = clamp(get()+delta, min, max), set(value); identical to MS-80IR+ c02185c0
+c021fcd4	value_screen_fast	V	event 22 variant with acceleration c0217794
+c021fd74	value_screen_key	V	(ev, get, set, min, max): events 2-4 side actions via table c0295788, 2-5 -> c021fc00, 22 -> c021fcd4; = MS-80IR+ c0218734
+c021fe44	value_screen_enter	V	c0208c64(2, 0); ignores its argument; = MS-80IR+ c0218804
+c021fe54	value_screen_draw	V	(layer, title, value string, font, hint): title bar c01e1c70, arrows c02738b0/c0273870, value at x 80, hint icon c02279cc (1 -> 2); = MS-80IR+ c0218814
+c0236a00	fw_vsnprintf	V	(buf, n, fmt on stack, varargs on stack) as used by every menu draw
+c0232c78	outvol_key	V	OUTPUT VOLUME +0x20: c021fd74(ev, c0232c6c, c0232c40, 0, 120)
+c0232cac	outvol_draw	V	OUTPUT VOLUME +0x18: snprintf "%d" (c0274e2c), c021fe54(layer, "OUTPUT VOLUME", buf, 0, 1)
+c0232c40	outvol_set	V	c01fc074 store f0, then c0209de0/c0234fa4/c02252e0 apply
+c01fc2c4	usb_monitor_get	V	LDW 0x11F03FC8 (MONITOR BALANCE 0-100, not saved)
+c01fc004	usb_monitor_store	V	STW 0x11F03FC8 (leaf)
+c0228a00	usb_monitor_apply	V	c0209de0(B14[342],-1); c02288f0 balance law from c01fc2c4; c02252e0 (= MS-80IR+ c02221f0)
+c01fc2ac	usb_recgain_get	V	LDW 0x11F03F60 (settings field 8, 0-30)
+c01fbfec	usb_recgain_store	V	STW 0x11F03F60 (leaf)
+c02289d0	usb_recgain_apply	V	c0209de0(B14[342],-1); c0228840 gain = getter-15 dB; c02252e0 (= MS-80IR+ c02221c4)
+c01fc608	nonsaved_defaults	V	writes default 50 (table c0273f88 {0,100,50,1}) to 0x11F03FC8 and the other non-saved words; callers c01e3b70, c01fc76a, c022c1b0
+c022e620	usbm_set_rec	V	usbmenu2 new code: c01fbfec(v) then tail c02289d0
+c022e62e	usbm_set_mon	V	usbmenu2 new code: c01fc004(v) then tail c0228a00
+c022e640	usbm_key_rec	V	usbmenu2: tail c021fd74(ev, c01fc2ac, c022e620, 0, 30)
+c022e65c	usbm_key_mon	V	usbmenu2: tail c021fd74(ev, c01fc2c4, c022e62e, 0, 100)
+c022e678	usbm_draw_val	V	usbmenu2: snprintf(buf, 8, fmt, v); c021fe54(layer, title, buf, 0, 1)
+c022e6c0	usbm_draw_rec	V	usbmenu2: draw_val(layer, "USB REC GAIN", "%d dB", get-15)
+c022e6f8	usbm_draw_mon	V	usbmenu2: draw_val(layer, "USB MONITOR", "%d" c0274e2c, get)
+c02037e0	usbm_desc_mon	V	usbmenu2 descriptor {2, c025d868, 0, c025d250, c021fe44, 0, c022e6f8, 0, c022e65c}
+c0203804	usbm_desc_rec	V	usbmenu2 descriptor {3, c025d958, 0, c025d55c, c021fe44, 0, c022e6c0, 0, c022e640}
+c0203828	usbm_menu_list	V	usbmenu2 MENU list, 22 ids (stock 20 + 2, 3 after ECO 16)
+c025d250	usbm_bitmaps	V	usbmenu2: USB MONITOR / USB REC GAIN pictures 78x77 and labels 40x45, copied from MS-80IR+ c025f3c8 / c025f6d8 / c0266030 / c0266120
+c0219e00	ms80_usbmon_key	V	MS-80IR+ id 32 USB MONITOR +0x20: c0218734(ev, c0219df0 -> c01f2224, c0219de0 = c01f1f64 + c02221f0, 0, 100)
+c021a00c	ms80_usbmon_draw	V	MS-80IR+ USB MONITOR +0x18: "%d" + custom title c0219e30 + balance bar c0219ef8 (value/100.0)
+c022ce80	ms80_usbrec_key	V	MS-80IR+ id 31 USB REC GAIN +0x20: c0218734(ev, c022ce70 -> c01f220c, c022ce60 = c01f1f4c + c02221c4, 0, 30)
+c022ceb0	ms80_usbrec_draw	V	MS-80IR+ USB REC GAIN +0x18: snprintf "%d dB" (value-15), c0218814(layer, "USB REC GAIN", buf, 0, 1)
+c022a7b8	ms80_usbmode_key	V	MS-80IR+ id 33 USB MODE +0x20: c0218734(ev, c022a7ac -> c01f2238, c022a7a0 -> c01cc420, 0, 1)
+c01fa420	ms80_menu_back	V	MS-80IR+ counterpart of c0203288; return-to-list set adds ids 31-33

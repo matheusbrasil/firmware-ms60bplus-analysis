@@ -1,0 +1,38 @@
+c021576c	midi_byte_parser	V	running-status parser; callbacks at state+0x2C1C..+0x2C4C; MS-80IR+ c020e12c
+c0215730	midi_parser_init	V	zeroes 0x2C60-byte state; MS-80IR+ c020e0f0
+c021dd68	usb_midi_init	V	state C0183E54; installs CC/PC filters, SysEx c021cce0, tx c021dd00 only
+c021dba0	usb_midi_feed	V	c021576c(C0183E54,..); indirect caller
+c0235178	midi2_init_dead	V	second instance C01811F4 (BLE?), CC/PC/SysEx without channel filter
+c02351cc	midi2_feed_dead	V	feeds C01811F4; no caller, no pointer in image or cinit
+c0235168	midi2_ctx	I	context of second instance, used when editor owner == 2
+c021dbec	usb_midi_ctx	I	USB MIDI context getter for transmit
+c021daf0	usb_midi_pc_filter	V	USB MIDI CH filter (0=OMNI; OMNI while editor mode) -> c021cf54
+c021db48	usb_midi_cc_filter	V	same filter -> c021cfc0
+c021cfc0	midi_cc_handler	V	stores only CC0 (+0x2C00) and CC32 (+0x2C04); other CCs ignored
+c021cf54	midi_pc_handler	V	patch = PC + 10*bank; <100 -> c01c1378(FF,0,patch)
+c02953d4	midi_sys_table	V	F0..FC handlers; F8/FA/FB/FC call NULL-checked slots +0x2C3C..+0x2C48
+c0215a82	midi_tune_request	V	F6: clears running status only
+c01cff58	midi_chmsg_send	V	builds CC/PC/NoteOn ch1; callers: sysex33 reply, knob test, tuner mirror
+c01d000c	midi_send_noteon	V	Note On via c01cff58(type 3)
+c01d0024	midi_send_cc98_99	V	CC98 then CC99
+c01d0060	tuner_mirror_send	V	CC98=note idx C028BC94, CC99=curve(needle C028BC9C) via c01ee300
+c020e8a0	tuner_mirror_if_editor	V	only when editor mode (c0222288) on; called from c01f1f80 / c021aee8
+c01ee300	needle_to_cc	V	0..52 -> table C0271FA0 curve, 26 -> 0x40
+c0233ee0	knobtest_send_note	V	knob events 0x13-0x16 -> Note On ch1 when C02968FC set (SysEx 64 46)
+c0233ecc	knobtest_flag	V	returns B14[311] (C02968FC)
+c020e12c	ms80_midi_byte_parser	V	MS-80IR+; = MS-60B+ c021576c
+c0216708	ms80_usb_midi_init	V	MS-80IR+; state C017E454; = c021dd68
+c022e218	ms80_midi2_init_dead	V	MS-80IR+; state C017B7F4; = c0235178
+c022e26c	ms80_midi2_feed_dead	V	MS-80IR+; no caller/pointer; = c02351cc
+c0216490	ms80_usb_midi_pc_filter	V	MS-80IR+; getter c01f2280 (USB MIDI CH)
+c02164e8	ms80_usb_midi_cc_filter	V	MS-80IR+
+c0215960	ms80_midi_cc_handler	V	MS-80IR+; CC0/CC32 only
+c02158f4	ms80_midi_pc_handler	V	MS-80IR+; patch < 80 (MVK 80 at c021592e) -> c01baab8
+c0215680	ms80_sysex_dispatch	V	MS-80IR+; tables C029F770/7B8/7E8 (cinit RAM); = c021cce0
+c01bc484	ms80_sysex64_dispatch	V	MS-80IR+; tables C029F660/684/6E0; last range to 0x4A
+c01bab34	ms80_sysex64_4a_ir_delete	V	MS-80IR+ only; stub c01bc542 -> c01cf420
+c01ceaa0	ms80_sysex60_dispatch	V	MS-80IR+; table C029F95C; layout = c01d5a20
+c01c74f8	ms80_midi_chmsg_send	V	MS-80IR+; = c01cff58
+c0207820	ms80_tuner_mirror_if_editor	V	MS-80IR+; = c020e8a0
+c022d020	ms80_knobtest_send_note	V	MS-80IR+; = c0233ee0
+c01f2280	ms80_get_usb_midi_ch	I	MS-80IR+; called by both filters

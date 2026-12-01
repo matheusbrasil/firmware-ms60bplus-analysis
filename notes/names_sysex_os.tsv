@@ -1,0 +1,57 @@
+c021cce0	zoom_sysex_dispatch	V	top-level Zoom SysEx dispatcher (msg[4])
+c01d02b4	sysex_reply_status	V	F0 52 00 6E 00 <status> F7
+c01d1a90	sx03_read_memory	V	03 <addr 5x7> <len 2x7>: raw DSP memory read
+c01d07a4	sx02_send_memory	V	builds the 02 memory-read reply with CRC
+c01d0314	sx07_patch_geometry	V	reply 06 64 00 50 06
+c01d10f0	sx09_patch_dump_old	V	09 -> 08 packed stored patch
+c01d1028	sx12_model_check	V	model-compatibility mask check
+c01d18c4	sx28_load_edit_buffer	V	28: load packed patch into the edit buffer
+c01f8e48	sx2d_stop_engine	V	2D: clear engine state, flag C02968A8
+c01d1b34	sx2e_restart_engine	V	2E: restart engine
+c01d0fcc	sx2f_coeff_poke	V	2F: write a word into an effect coefficient buffer
+c01d08ac	sx33_send_bank_program	V	33: reply CC0/CC32/Program Change
+c01d0948	sx44_patch_info_v2	V	44 -> 43 geometry reply
+c01d1fa4	sx45_store_patch	V	45: store patch n (CRC checked)
+c01d1c9c	sx46_request_patch	V	46 -> 45 packed stored patch
+c01d020c	sx48_target_mask	V	48 -> 47 PTCF target mask
+c01d0150	sx55_capabilities	V	55 -> 54 capability bitmap
+c01d1950	sx56_suspend_engine	I	56: stop/suspend effects (PC mode)
+c01d1788	sx57_resume_engine	I	57: reload patch and restart
+c01d1b94	sx5a_reinit_system	I	5A: re-initialise patch/effect system
+c01c2cd0	sx64_dispatch	V	64 sub-command dispatcher (table C0294A80)
+c01c040c	sx64_reply_header	V	F0 52 00 6E 64 header
+c01c1378	ui_post_sysex_event	V	queue (target, type, value) in ring C018C2D0
+c01c3040	ui_fetch_sysex_event	V	UI-side consumer of the SysEx event ring
+c01c1db0	sx64_20_param_edit	V	64 20 parameter edit -> UI event
+c01c2458	sx64_0d_select_patch	V	64 0D select patch
+c01c11e0	sx64_13_send_current_patch	V	reply 64 12 current patch
+c01c21ac	sx64_14_versions	I	reply 64 15 three version strings
+c01c24e0	sx64_0a_settings_snapshot	V	reply 64 09 settings snapshot
+c01c1b40	sx64_30_patch_names	V	reply 64 31 with 100 names
+c01c1c0c	sx64_27_ir_import	V	convert uploaded SOURCE.WAV into user IR slot (see ir_path.md); earlier read as patch rename
+c01c1a84	sx64_32_copy_patch	I	copy patch u -> v (PC mode)
+c01c2a64	sx64_02_screen_info	I	reply 64 01 parameter text records
+c01c1494	sx64_1a_effect_bitmap	I	reply 64 1B / 64 43 effect-group bitmaps
+c01d4f8c	sx60_02_capabilities	I	file-API geometry reply
+c01d5170	sx60_09_apply_files	I	reload effects and current patch
+c01d4080	engine_reload_current_patch	I	stop, reload patch/effects, restart
+c0219a40	Task_setPri	V	SYS/BIOS
+c0209de0	Semaphore_pend	V	application mutex take
+c02252e0	Semaphore_post	V	application mutex give
+c022f640	Hwi_initIntMux	V	static INTMUX routing
+c0291840	hwi_edma_isr	V	EDMA ISR, posts Swi_EDMA
+c0291258	swi_edma_dispatch	V	EDMA completion callback dispatch
+c021b520	swi_usb_interrupt	I	USB event Swi
+c0221700	Clock_workFunc	I	SYS/BIOS clock Swi
+c02358e0	c_int00	V	reset entry
+c022cd00	Startup_reset	I	reset functions and auto-init
+c0239aa0	main	V	calls BIOS_start
+c0238160	BIOS_start	I	via pointer C0297078
+c0239620	exit	I	after main
+c02382e0	Cache_setSize	V	L1P/L1D/L2 configuration
+c0238280	Cache_setMar	V	MAR cacheability range
+c0221d10	app_init	V	MainApp application init
+c01e3b54	app_start_tasks	V	activates tasks, loads current patch
+c0223c30	looper_set_model_limits	V	mono/stereo looper limits
+c01f5c38	looper_layout_memory	V	looper pointers from region-table entry 6
+c02118c0	slot_descriptors_init	V	slot table at 0x11F02C00

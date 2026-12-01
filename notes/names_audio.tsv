@@ -1,0 +1,67 @@
+address	proposed_name	conf	purpose
+c01e26a0	audio_dma_convert_a	V	SPLOOP int32<->float conversion between DMA buffers and bus 0x11F02A40, clamp +/-1, scale 2^31; posts audio events
+c01e3244	audio_dma_convert_b	V	second DMA<->bus conversion routine, same structure as c01e26a0
+c0293d90	bus_to_q31_clamped	V	clamp 16 floats to +/-1 and convert to Q31
+c021e8cc	audio_output_stage	V	output buffer prep (3x c021eba8), Q31 conversion, multiply by master gain 0x11F0320C
+c0238ae0	master_gain_unmute	V	int-ramp 0x11F0320C to 0x7FFFFFFF, rate 0xDD
+c0238b00	master_gain_mute	V	int-ramp 0x11F0320C to 0, rate 0x18D
+c0238aa0	kernel_passthrough	V	empty-slot kernel installed at boot; returns without touching the bus
+c0238aa8	kernel_mute	V	placeholder kernel during effect insertion; zeroes all 32 bus floats
+c0232600	rts_run_hook_lists	V	walks C runtime startup/exit function lists at 0xC02757A8/0xC02757B0
+c02397c0	audio_stage_dispatch	V	call stage number B2 from table 0xC0272C88 via c0238ce0
+c0238ce0	call_b31_save_regs	V	save caller-saved regs, call function in B31, restore
+c0272c88	audio_stage_table	V	21-entry function table of audio pipeline stages (data)
+c02942e0	run_effect_kernels	V	loop slot 0..5: kernel=0x11F03FD8[k], A4=instance(k), B4=ctx; skipped when B14[290] mute flag
+c02941e0	audio_process_block	V	per-block pipeline: mailboxes, input conversion, pre-chain stages, 6 effect kernels, post-chain, output
+c0291b84	is_stereo_model	V	returns *(0xC02963A4): 1 on MS-70CDR+, 0 on MS-60B+/50G+
+c0226360	detect_model	V	load per-model flash data 0x32000, match model name, set 0xC029639C/A4/AC, slot count 6, check strap id
+c0294620	apply_float_param_mailbox	I	audio-side consumer of ctx+16 smooth/set mailbox (0x11F03184, flag 0x11F031EC)
+c0294720	apply_int_param_mailbox	I	audio-side consumer of ctx+24 integer-set mailbox (0x11F031DC, flag 0x11F0325C)
+c02940f8	input_from_tdm_ring	V	read rx ring 0x11F023C0[idx], TDM slots 0/2, invert, to 0x11F029C0/0x11F02A00
+c0294044	input_from_tdm_ring_stereo	I	MS-70CDR+ variant of input conversion, also uses 0xC01ABFB8
+c0294180	dma_overrun_check	V	compare EDMA PaRAM dst 0x01C0400C with active ring buffer, resync via c0294a58
+c02948a0	clamp_0p99998	V	clamp a buffer to +/-0.99998
+c0293fc0	output_to_tdm_ring	I	write tx ring 0x11F027C0 at index 0x11F032A8
+c0292f38	chain_insert_stage	?	runs at chain position *(0x11F03254); uses 0xC01AD968, 0x11F02A80
+c0291e00	chain_tap_restore	V	post-chain: restore bus channel B from 0xC01AD968 (signal at tap position), optional copy to 0x11F02B00
+c022b0c0	set_chain_tap_position	V	store tap position (0..6) at 0x11F03254
+c0231864	move_chain_tap	V	mute, set tap position, reload chain from 0x11F03AF8, unmute
+c01ff4e8	mcasp0_start	V	program McASP0 (24-bit RX mask, 32-bit 2-slot TDM, AXR3/4 RX, AXR5 TX, DSP clock master) and start; enable EDMA events 0/1
+c01ff264	edma_setup_rx_ring	V	PaRAM 68-71: McASP0 data port 0x01D02000 -> 0x11F023C0..0x11F026C0 (4 x 256 B ring)
+c01ff3a4	edma_setup_tx_ring	I	transmit ring counterpart (0x11F027C0)
+c0291858	edma_param_set	I	configure one EDMA PaRAM set (port, buffer, link)
+c0236900	init_model_input_filters	V	copy per-model 16-float coefficient set (table 0xC026ED98) to 0x11F02F50, clear filter states
+c0291b58	is_bass_model	V	returns *(0xC029639C): 1 on MS-60B+
+c0294384	task_audio_process	V	Task fxn: Event_pend, then per pending block: overrun check, c02941e0, decrement counter
+c0294a20	swi_audio_block_ready	V	Swi fxn (obj 0xC028A9F8, pri 15): count++ at 0x11F03298, Event_post(0xC028AF0C, 1)
+c01ff9f8	edma_ch0_rx_callback	V	EDMA channel 0 (McASP0 RX) completion callback: posts Swi 0xC028A9F8
+c02200d0	edma_register_callback	V	store callback for EDMA channel (0..31) in table 0xC0296200
+c0294a58	audio_resync	V	stop McASP/EDMA, clear counters, restart via c01ff4e8
+c02397a0	audio_counters_clear	V	memset 0x11F03298, 12 bytes
+c022efc0	swi_post	I	SYS/BIOS Swi_post (called with Swi object)
+c0220240	event_post	I	SYS/BIOS Event_post
+c020a540	event_pend	I	SYS/BIOS Event_pend (stage 17)
+c0206948	spi_init	V	init SPI0/SPI1 from per-device table 0x11F03E9C (enabled, mode, clock), SPI0 DMA ch 14/15
+c02901ec	spi_transfer	V	SPI transfer (tx, rx, len, dev, dma); dev 0-3 SPI0, 4+ SPI1; bounce buffer 0xC8FB5000
+c0234da0	battery_adc_read	V	SPI dev 0 (SPI0 CS0, 1 MHz): 10-bit ADC read
+c028eeec	lcd_write_byte	V	SPI dev 4 (SPI1 CS0, 3 MHz): D/C GPIO + CS + 1 byte (display controller)
+c0225cd8	codec_reset_gpio	I	GPIO 48 (arg 0) or 55 (arg 1); GPIO 48 released after McASP start
+c0225cac	audio_output_enable_gpio	I	GPIO 49; set after codec reset release, cleared at power-off
+c0233dec	power_off_sequence	V	mute, save, 18 ms, GPIO 49/48 low, GPIO 77 high, halt
+c0293d60	q31_to_float	V	dst[i] = src[i] * 2^-31
+c0293f30	input_gain_spread	V	x1.5488 (+3.8 dB) on bus A; copy to bus B, 0x11F02BC0 (GTRIN), 0x11F02B40
+c0294520	output_gain_trim	V	x0.6457 (-3.8 dB) on bus A/B and 0x11F02AC0 channel A
+c0293ac0	output_filter_dcblock_shelf	I	biquad-style pass with coeffs 0x11F031F0 (DC block ~0.1 Hz + 1st-order high shelf), clamps +/-1
+c029484c	block_copy_mailbox_a	V	copy count words 0x11F02DA8 -> *0x11F03278 at block boundary
+c0294800	block_copy_mailbox_b	V	copy count words 0x11F02E38 -> *0x11F03280 at block boundary
+c0238e60	init_output_filter	V	copy 8 coeffs 0xC0274680 -> 0x11F031F0, clear state 0x11F03210
+c0294920	patch_level_ramp_gain	I	per-sample ramp stream 0x11F03140 -> *0x11F03180; bus A/B *= *0x11F03194
+c0294400	scan_switch_gpios	I	per-block sampling of GPIO 83, 42, 24, 18, 28, 4, 1 into 0xC0296348, compare with 0xC0296338
+c021e8cc	usb_audio_path_a	?	pointer-called; buffers 0xC01AD158/0xC01AE078, Q31 conversion, master gain 0x11F0320C (probable USB audio)
+c021e96c	usb_audio_path_b	?	pointer-called; buffers 0xC01AD0D8/0xC01AE068, clamp stage with state 0x11F03260
+c0293fc0	output_to_tdm_ring	V	Q31 L/R from 0x11F029C0/0x11F02A00, invert, interleave into tx ring 0x11F027C0 (4 x 128 B), index 0x11F032A4
+c0294044	input_4ch_to_sdram	V	MS-70CDR+: copy all 4 rx slots to 0xC01ABFB8 (+0x40/+0x80/+0xC0)
+c021eba8	converter_dispatch	V	call converter B2 from table 0xC02753EC via c0238ce0
+c02753ec	converter_table	V	0 c0293d90 float->Q31 clamp, 1 c02948a0 clamp, 2 c0293d60 Q31->float (data)
+c021e880	usb_audio_in_endpoint_write	I	hand 16-word buffer 0xC01AD258 to FUN_c01fb2ec
+c01fb2ec	usb_iso_endpoint_write	I	USB endpoint write (called with 0xC01AD258, 16)

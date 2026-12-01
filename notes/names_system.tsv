@@ -1,0 +1,94 @@
+address	proposed_name	conf	purpose
+c01ec404	store_read	V	read current copy of settings-store variable id into buffer
+c01ec298	store_write	V	append new copy of variable id (compacts when full)
+c01ec064	store_compact	V	copy newest variables to the other bank, retire old bank
+c01ec4e4	store_mount	V	mount settings store at boot
+c01ecfa4	store_format	V	erase both banks and re-format the store
+c01ebfac	store_append_entry	V	write one directory entry + data
+c0238ba0	datastore_post	V	post a request byte to the DataStore task mailbox
+c0222c40	bits_unpack	V	unpack LSB-first bit fields using a width table
+c01fc488	settings_load_id100	V	read store id 100 and unpack 34 fields into 11F03F40
+c01fc608	settings_init	V	boot: load global settings, force field 2, publish copy at c01ACF50
+c01fc0d0	slot_map_get	V	effect slot index map (6 entries at c028B158) when field 2 == 0
+c01fc328	get_output_volume	V	getter field 0
+c01fbfd4	set_auto_save	V	setter field 3
+c0227934	ui_set_auto_save	V	set + queue store write (AUTO SAVE menu / SysEx 0F)
+c0291d40	get_auto_save	I	getter field 3 used by patch-save logic
+c01fbf78	set_contrast	V	setter field 4
+c01fc250	get_contrast	V	getter field 4 (display driver c0233c18)
+c02278ec	ui_set_contrast	V	set + save contrast
+c01fbfa8	set_eco_mode	V	setter field 5
+c0227818	ui_set_eco_mode	V	set + save eco mode
+c01fbe94	set_preselect	V	setter field 6
+c0227888	ui_set_preselect	V	set + save preselect
+c01fbdf4	set_tuner_out_mode	I	setter field 9 (SysEx 10)
+c01fbe24	set_tuner_calib	I	setter field 10 (SysEx 0C)
+c01fbde0	set_tuner_type	I	setter field 11 (SysEx 0D)
+c01fbe0c	set_tuner_flat	I	setter field 12 (SysEx 0E)
+c01fc310	get_usb_midi_ch	V	getter field 31 (USB MIDI CH menu)
+c01fc36c	get_power_state	V	getter field 29 (used by update arm)
+c01d7488	power_state_update	V	sets field 29 from GPIO17/GPIO84 power detection
+c0232c6c	menu_output_volume	V	OUTPUT VOLUME menu item
+c0232bc4	menu_contrast	V	CONTRAST menu item
+c0231398	menu_eco_mode	V	ECO MODE menu item
+c0231600	menu_preselect	V	PRESELECT menu item
+c0231700	menu_auto_save	V	AUTO SAVE menu item
+c0232d2c	menu_usb_midi_ch	V	USB MIDI CH menu item (OMNI)
+c0230074	menu_output_setting	V	OUTPUT SETTING menu item
+c0235238	menu_battery_type	V	BATTERY TYPE menu item
+c0233d20	menu_external_pedal	V	EXTERNAL PEDAL menu item
+c022c678	menu_usb_connect	V	USB CONNECT menu item
+c022c6e0	menu_r_out_position	V	R OUT POSITION menu item
+c02311a4	menu_looper_stop_mode	I	looper stop mode menu (INSTANT/FINISH/FADE OUT)
+c0223e78	screen_version	V	VERSION screen (CHECKSUM)
+c02205e4	menu_factory_reset	V	FACTORY RESET screen
+c01e4014	sysex_64_20_settings	V	dispatcher for SysEx 64 20 00 64 <sub> settings edits
+c021576c	midi_parse_bytes	V	MIDI byte parser (running status), callbacks in state struct
+c021dd68	usbmidi_parser_init	V	set up USB MIDI parser instance at c0183E54 (CC, PC, SysEx, tx)
+c0235178	ble_midi_parser_init	I	set up second MIDI parser instance at c01811F4 (CC, PC, SysEx)
+c021daf0	usbmidi_on_pc	V	USB PC: channel/OMNI check then midi_program_change
+c021db48	usbmidi_on_cc	V	USB CC: channel/OMNI check then midi_control_change
+c021cfc0	midi_control_change	V	store Bank Select MSB (CC0) / LSB (CC32); other CCs ignored
+c021cf54	midi_program_change	V	patch = program + 10*bank; recall if < 100
+c021dd00	usbmidi_tx_chunked	V	send buffer in pieces of at most 1024 bytes
+c021cce0	zoom_sysex_dispatch	V	Zoom SysEx command dispatcher
+c0222288	get_pc_mode_flag	I	returns global mode flag _DAT_c02965AC (editor/PC mode)
+c01fc428	settings_commit	V	pack global settings, queue store write of id 100, update snapshot c01ACF50
+c01fc830	settings_dirty	V	compare live settings with last-saved snapshot
+c01c1378	patch_recall	I	recall patch (used by MIDI Program Change)
+c0234da0	adc_read_battery	V	read 10-bit SPI converter, return top 8 bits
+c0229670	battery_level_update	V	reading -> level with hysteresis per battery type; sets low/ok-for-update flags
+c01fc294	get_battery_type	V	getter field 16 (BATTERY TYPE)
+c0229640	power_level_get	V	4 = external power, else battery level
+c022978c	update_power_ok	V	update arm precondition: external power or battery > 140
+c0225a40	power_init_eco	V	read power-detect pin; disable ECO timer on external power
+c0208ab8	eco_timer_enable	V	enable/disable software timer 10 (ECO auto-off)
+c02089a8	soft_timer_set	V	enable/disable software timer n (0-10), reload from table c028A5C0
+c01d6a30	eco_apply	V	apply ECO setting on wake/activity
+c022c1d4	factory_reset_do	V	restore patches + settings, reload current patch
+c022c168	factory_restore_patches_settings	V	write 100 factory patches, reset settings to defaults
+c0236400	factory_patch_image	V	pointer to factory image of patch n (model data)
+c01e8d50	patch_write	I	write patch n to the settings store
+c01fc6c4	settings_reset_defaults	V	reset 34 fields from table c0289C60 (mode 0 keeps contrast)
+c0226360	model_data_load	V	load model region to c007E000; select model by name string (0/1/2)
+c0221d10	app_startup	V	boot: model data, store mount/format, audio, UI, tasks; error screens
+c0223e78	version_screen_checksum	V	draw CHECKSUM (16-bit) on VERSION screen
+c022c364	flash_checksum_compute	V	byte sum over the ranges at c028B330
+c022c2b0	flash_sum_range	V	sum one flash range in 4 KB blocks
+c022c280	get_flash_checksum	V	returns _DAT_c02968B0
+c02205e4	factory_reset_screen	V	FACTORY RESET confirm + execute
+c0226314	hw_model_id	V	3-bit hardware ID from GPIO 61/57/58 (MS-60B+ = 1)
+c0225d4c	hw_id_bit	V	read one hardware-ID GPIO
+c0225cc4	gpio_power_path	I	drive GPIO 0x4E (USB power path) from field 29
+c022c580	usb_connect_choice	V	USB CONNECT pop-up handler, sets field 29
+c0231834	rout_position_get	V	R OUT POSITION from patch (0 = after slot 6)
+c0231800	rout_position_set	V	store R OUT POSITION in patch + notify
+c0231864	rout_position_apply	V	rebuild chain, FUN_c022b0c0(position) = chain tap
+c0208780	soft_timer_task	V	50 ms timer task; on expiry posts event timer+0x18
+c0291c80	ui_post_event	I	post event code to UI task
+c01fc354	get_external_pedal	V	getter field 7
+c01fc2ac	get_recording_gain	V	getter field 8
+c01fc2c4	get_monitor_balance	V	getter RAM 11F03FC8 (not saved)
+c01fc1e0	get_out_eq_lo	V	getter field 13
+c01fc1c8	get_out_eq_mid	V	getter field 14
+c01fc1f4	get_out_eq_hi	V	getter field 15

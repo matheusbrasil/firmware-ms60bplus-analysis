@@ -1,0 +1,140 @@
+c021f028	lcd_init	V	ST75256-style init sequence, clears framebuffers, sets contrast
+c021ef44	lcd_state_reset	V	zero dirty/blink masks and overlay queue, clear framebuffers
+c028eea0	fb_clear_all	V	zero main (0xC0782000) and overlay (0xC0782A00) framebuffers, mark all pages dirty
+c028eeec	lcd_write_cmd	V	send one command byte (CS low, D/C=0, SPI)
+c028ef98	lcd_write_data	V	send data bytes (CS low, D/C=1, SPI)
+c028f0f0	lcd_write_ram	V	0x5C + data
+c028f028	lcd_set_contrast	V	0x30, 0x81 + 2 bytes electronic volume
+c028f078	lcd_power_analog_init	V	contrast default + EXT2 0x32 analog set
+c028f234	overlay_apply_invert	V	apply one queued XOR rectangle to the overlay framebuffer
+c028f468	lcd_flush	V	send dirty/blinking pages (main XOR overlay during blink phase)
+c028f76c	lcd_full_write	I	full-screen write at init
+c0290e70	gpio_lcd_cs	V	drive LCD chip select (GPIO 0x5B)
+c0290e84	gpio_lcd_dc	V	drive LCD D/C line (GPIO 0x5C)
+c01ae60c	fb_set_pixel	V	set one pixel in main framebuffer
+c01ae2e0	fb_invert_rect	V	XOR-invert a rectangle
+c01af678	fb_invert_rect_main	V	invert rectangle in main framebuffer
+c01ae664	fb_line	V	general line, optional dotted
+c01ae9a8	fb_hline	V	horizontal line
+c01aeacc	fb_vline	V	vertical line
+c01aee30	fb_line_dispatch	V	choose h/v/general line
+c01aee98	fb_line_clipped	V	clip then draw line
+c01aeeec	fb_shape16	I	shape made of 16 lines (circle/knob outline)
+c01ae568	clip_rect_160x128	V	clamp coordinates to 160x128
+c01afc64	clip_blit	V	clip a blit to the 160x128 screen
+c01afe00	blit_merge	V	shift by y&7 and merge into page buffer
+c01b0148	blit_core	V	clip, stage, merge a bitmap into a framebuffer
+c01b0298	draw_bitmap	V	blit bitmap (x,y,w,h,src) into main framebuffer, mark pages dirty
+c01afc04	draw_bitmap_to	V	blit into an arbitrary buffer
+c01b2678	font8x13_glyph	V	draw one 8x13 glyph (data 0xC0259138)
+c01b2768	font8x13_text_centered	V	draw string centered on x, advance 9
+c01b29d8	font15x25_glyph	V	draw one 15x25 glyph (data 0xC0248668)
+c01b2a50	font15x25_text	V	draw large string
+c01b17f4	fontprop_glyph	V	draw one proportional caps glyph (table 0xC0266690)
+c01b1904	fontprop_text_centered	V	draw proportional string centered
+c01b16f4	fontprop_width	V	measure proportional string width
+c01ae484	fontpropA_width	V	width with table 0xC0265E6C
+c01ae4e8	fontpropB_width	V	width with table 0xC0265B74
+c01ae54c	font10_width	V	fixed 10 px advance width
+c01db9b0	popup_usb_cable	V	USB CABLE popup (Data OK / No data support / Any key:Close)
+c0236480	popup_ready_for_update	V	"Ready for firmware update! Please restart." screen
+c01e4e4c	task_mainapp_loop	V	MainApp: fetch UI event, dispatch
+c01e4a94	ui_dispatch_event	V	popup check, then mode dispatch via c0294ED4 / global table c0294EE8
+c01e4d88	ui_dispatch_special	I	dispatch while firmware-update or USB special state is active
+c0291d80	ui_get_mode	V	return current UI mode byte (c01AE154)
+c021422c	ui_fetch_event	V	pend on event mailbox, attach knob step, translate codes
+c02141a8	ui_mailbox_pend	V	Mailbox_pend wrapper returning event code (0x24 on timeout)
+c0214200	knob_index_of_event	V	event 0x13-0x16 -> knob 0-3
+c0291c80	ui_post_event	V	Mailbox_post an event code
+c0208780	task_repeat_event	V	RepeatEventHandler: 50 ms tick, long-press and auto-repeat events 0x18+
+c01da1d0	mode0_key_handler	V	mode 0 event switch (table c02951D4)
+c0201e8c	mode1_library_key_handler	V	library browser event switch (table c0295220)
+c01e7464	mode2_key_handler	V	mode 2 event switch (table c029554C)
+c02035f8	mode3_key_handler	V	mode 3 handler
+c021b0f0	mode4_key_handler	V	mode 4 event switch (table c0295574)
+c0201cc4	library_scroll	V	library browser: MEMORY +/-10, SCROLL +/-1
+c01c1378	param_change_queue	V	queue a parameter change record and post event 0x2A
+c021f3f8	ui_set_mode	V	store mode byte and call its enter routine (table c02956C0)
+c01d6b50	ui_change_mode	V	FUN_c022cbe8(0) then ui_set_mode
+c01d8e40	mode0_home_enter	I	enter HOME mode
+c02017e0	mode1_library_enter	V	enter LIBRARY mode, reduced key mask
+c01e65d0	mode2_enter	I	enter mode 2
+c0203478	mode3_menu_enter	V	enter MENU mode
+c021aee8	mode4_tuner_enter	I	enter TUNER mode
+c0203660	open_menu	V	close overlays, set mode 3 (MENU)
+c01d9b64	home_long_press	V	footswitch 1 s hold on HOME -> mode 4 (tuner)
+c021f504	ui_return_previous_mode	V	return to the previous mode (tuner exit)
+c01e47c0	knob_push_handler	V	global knob-push release handler (MENU knob, per-mode table c0295738)
+c01d6788	knob_index_of_event	V	push/turn event -> knob 0-3
+c01e490c	home_knob_push	V	HOME knobs 0-2: close overlays, add/delete/library flows, DSP budget check
+c01d978c	dsp_budget_check	V	refuse if total declared load would exceed 270
+c020dfcc	overlay_is_shown	V	test overlay bit (id -1 = any visible)
+c020dc40	overlay_set	V	set/clear overlay bit, optional redraw
+c0217044	overlay_set_raw	V	low-level overlay mask update
+c020dbf0	overlay_show_timed	V	show overlay for a duration
+c020e070	overlay_rearm_info	V	re-arm timed info overlay 0x16
+c020dfa8	overlay_close_all	V	clear all overlays
+c02172ac	overlay_mask	V	return overlay mask of a layer
+c0291be0	ui_request_redraw	V	post redraw request with layer mask
+c01d9ba4	home_knob_turn	V	knob turn on HOME: open/update parameter overlay 0x0C
+c01d9160	close_param_overlay	V	close parameter overlay on non-SCROLL keys
+c01dac34	popup_patch_memory	V	PATCH MEMORY RECALLED / NEW PATCH MEMORY popups
+c0201134	popup_save_copy_patch	V	SAVE PATCH / COPY PATCH screens
+c02205e4	screen_factory_reset	V	FACTORY RESET confirm / processing / complete
+c0223ee8	screen_version	V	VERSION screen (SYSTEM/PRESET/BOOT/CHECKSUM)
+c0230074	screen_startup	V	START-UP setting screen
+c01da300	tuner_type_text	I	uses tuner type strings; enters mode 0
+c02160c0	looper_status_text	V	looper status (FADE OUT/FINISH/ODUB/PLAY/STOP/PRECOUNT/NO_DATA)
+c0203108	menu_item_dispatch	V	MENU item switch (table c0294F68)
+c02907c0	task_switch_normal_speed_read	V	16 ms task: post knob-turn events, poll power-source GPIOs
+c02917a0	task_1ms	V	1 ms task: key scan FUN_c0290ac4 and housekeeping
+c0290ac4	key_scan_debounce	V	read 9-key bitmask, debounce, post press/release events
+c02908c8	key_read_bitmask	V	read the 9 key GPIOs into a bitmask
+c0294400	encoder_decode	V	quadrature decode of 4 knobs, once per audio block
+c0291d20	encoder_add_step	V	add +/-1 to knob step counter c02963B0[k]
+c0235054	encoder_get_steps	V	read (and optionally clear) knob step counter
+c0235020	post_knob_event	V	post event 0x13 + knob
+c02379b0	call_veneer_c0275688	V	indirect call through table c0275688[B2]
+c0294384	task_audio_process	V	AudioProcess task body
+c01f29e0	task_update_ui	V	UpdateUI task entry
+c0216ec0	task_popup_time_counter	V	PopUpTimeCounter task entry
+c0203108	menu_get_item	V	MENU item 0-30 -> item descriptor (table c0294F68)
+c01f21a4	draw_overlays	V	draw the highest-priority active overlay per layer
+c01f2880	ui_redraw_layers	V	per-layer redraw: base screen, overlays, flush
+c01f2164	draw_base_screen	V	draw the base screen of the current mode
+c01d8b40	draw_param_view	V	parameter edit overlay (bit 12)
+c01dabf4	draw_process_overflow	V	"PROCESS OVERFLOW" popup (bit 29)
+c01db760	draw_edited_badge	V	"EDITED" badge (bit 22)
+c01dae60	draw_output_window	V	"OUTPUT" window (bit 9)
+c01db604	draw_output_next_effect	V	OUTPUT / NEXT / EFFECT overlay (bit 16)
+c01db204	popup_new_patch_created	V	NEW PATCH MEMORY CREATED
+c01db180	popup_no_blank_patch	V	No blank patch / Please erase / a patch.
+c0291d60	overlay_mask_get	V	read overlay mask for a layer
+c01da300	open_effect_browser	V	start mode 2 at the selected slot's current effect
+c01d900c	get_selected_slot	I	currently selected effect slot
+c01d88a0	draw_param_columns	V	draw 4 parameter columns of the current page
+c01ef3a0	param_page_offset	V	first parameter index of the current page
+c01ef5e4	param_page_step	I	step parameter page with SCROLL left/right
+c01d7da4	draw_param_column	V	one parameter column (knob style)
+c01d79d4	draw_param_column_alt	I	one parameter column (slider style, EQ class)
+c01cd760	param_record_ptr	I	pointer to a slot's parameter record (56-byte stride)
+c01f2100	draw_mode_base	V	draw base screen for a mode (table c0295760)
+c01fba24	draw_home	V	HOME screen: chain view, indicators
+c01fb698	draw_chain_view	V	HOME chain view and empty-slot hint
+c01fb940	draw_home_indicators	I	HOME indicator area
+c0237a40	draw_usb_mode_screen	V	large USB symbol screen
+c02122b0	draw_patch_list	V	mode 1 patch-memory list
+c01cadcc	patch_list_step	V	step patch list +/-1 with scroll animation
+c01cb5b0	patch_list_jump	I	step patch list +/-10
+c01d9a34	home_patch_change	V	MEMORY on HOME: change or preselect patch (0-99 wrap)
+c0224098	get_current_patch	I	current patch number
+c020762c	draw_tuner_screen	V	tuner base screen: dial, needle, note, info line, LED
+c0207404	draw_tuner_needle	V	needle from 101-entry coordinate table at 0xC01A2E88
+c02073e0	draw_tuner_dial	V	-50..+50 cents dial bitmap
+c0207224	draw_tuner_note	I	note / string name
+c02073a8	draw_tuner_state	I	flat / in-tune / sharp symbol
+c02074cc	draw_tuner_info_line	I	bottom info fields via table c028BAA0
+c0207604	tuner_led	V	LED pattern 7 in tune, 8 otherwise
+c01eeee8	tuner_needle_smooth	V	fixed-point one-pole smoothing of needle value
+c0216ec0	task_popup_time_counter	V	64 ms: count down timed overlays and clear them
+c01db790	draw_name_field	I	text-entry header frame (overlay bit 30)

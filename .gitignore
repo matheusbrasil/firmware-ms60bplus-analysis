@@ -1,0 +1,21 @@
+# Never commit ZOOM files or anything extracted or decompiled from them
+*.exe
+*.bin
+*.o
+*.obj
+*.out
+*.dis
+*.lst
+*.pkl
+*.ZD2
+*.ZIC
+*.ZIR
+*.wav
+*.png
+fw*.c
+pedal/
+ms80/
+build/
+x2/
+code.*
+__pycache__/

@@ -1,0 +1,51 @@
+c0293230	adc_dual_gain_combiner	V	stage 8: 1st-order LP pair (coeffs 0xC0273CD4 -> 0x11F030D8), peak hold 0x11F03110, crossfade g=clamp((p-0.75)*5.43), out=(1-g)*0.0602*f0+g*f1 to 0x11F029C0/0x11F02A00
+c0292f80	adc_dual_gain_combiner_stereo	I	stage 10: same coefficients/state, loop over 2 channel pairs from 0xC01ABFB8
+c0237da0	adc_combiner_init	V	memcpy 0x11F030D8 <- 0xC0273CD4 (52 B), clear 0x11F03110 and 0x11F03118
+c0291f50	input_fade_mono_clear_aux	V	stage 12: bus*=*(0x11F0324C) to both channels, ramp stream advance, zero 0x11F02AC0
+c0291e8c	input_fade_stereo_clear_aux	V	stage 13: per-channel version of stage 12
+c0292004	postchain_mix_mono	V	bus=g3250*(g3230*g3238*(m*bus+(1-m)*aux)+g3234*dry), m=0x11F0323C, dry=0x11F02B40
+c0292780	postchain_mix_stereo	V	same formula as c0292004 (MS-70CDR+ branch)
+c0293ac0	dac_output_stage	V	high shelf (0xC0274680) x1.862, DC block, clamp, Q31, x master gain 0x11F0320C -> 0x11F029C0 (L) / 0x11F02A00 (R)
+c02388e0	postmix_gains_init	V	copy 0xC02742E0 -> 0x11F03230 (10 words), clear 0x11F03258
+c02915d4	chain_aux_select_ramp	V	ramp 0x11F0323C to flag?1.0:0 at 396.9
+c02915b0	chain_gain3238_on	V	ramp 0x11F03238 -> 1.0 at 704.8
+c0291520	postchain_fade_in	V	ramp 0x11F03250 -> 1.0 at 220.5
+c0291544	postchain_fade_out	V	ramp 0x11F03250 -> 0 at 396.9
+c0291568	input_fade_in	V	ramp 0x11F0324C -> 1.0 at 220.5
+c029158c	input_fade_out	V	ramp 0x11F0324C -> 0 at 396.9
+c01f8a78	chain_aux_select_from_flag10_slot	V	m = on/off of slot with feature flag 10 (c01f1a88), else 1
+c01fc2d8	usb_audio_mode_get_stub	V	returns constant 0 (MVK.L1 0,A4 at c01fc2da); decides MIDI-only USB profile
+c01fc018	usb_audio_mode_set_stub	V	stores constant 0 to 0x11F03FCC (ignores argument)
+c01d686c	usb_audio_mode_apply	V	if v != get: set, then c0225a00 (USB restart)
+c0237b34	usb_start_from_mode	V	flag=c01fc2d8() -> B14[229] -> c0237b14
+c0237b14	usb_request_profile	V	flag!=0 -> c01fac98(0) PID 07AF; else c01fac98(2) PID 07A1
+c01fac98	usb_post_mode_event	V	mode 0/1/2 -> Event_post(B14[39], 2/4/8)
+c01fabd8	usb_task_loop	V	pends B14[39]; bit2 c01faaa0(0), bit4 (1), bit8 (2), bit16 stop
+c01faaa0	usb_start_profile	V	mode 0 PID 0x07AF (callbacks c01fb1a4/c01fb260), 1 PID 0xFFFF, 2 PID 0x07A1
+c01f5514	usb_select_device_profile	V	pid 07AF -> 0xC026748C, func word 0x30001; pid 07A1 -> 0xC0267630, 0x303; else fail
+c01bb000	usb_config_copy	V	copy 0x1F4-B config to 0xC01AA780, check function bytes <= 5
+c01bbc4c	usb_build_config_descriptor	V	switch on function byte: 1 UAC1 (c01bb6f4), 2 IAD+UAC2 (c01bbd70 case), 3 MIDI (c01bb438)
+c01ead18	usb_function_byte_for_speed	V	table 0xC02956FC selects byte of the function word
+c01bb6f4	usb_build_uac1_function	I	references UAC1 templates 0xC028BB68..0xC028BBEC
+c01bb9cc	usb_build_uac2_function	I	references UAC templates with bcdADC 2.00
+c01bb438	usb_build_midi_function	I	references MIDIStreaming templates 0xC028BC10..0xC028BC28
+c021e9f4	usb_audio_mix_stage_unlinked	V	no caller; rec=bus*g(0x11F03288) -> 0xC01AD158, c021e8cc, c021e96c, mix playback with 0x11F0328C..94
+c021e880	usb_audio_send_ep_unlinked	V	no caller; c01fb2ec(0xC01AD258,16)
+c021e894	usb_audio_recv_ep_unlinked	V	no caller; c01fb30c(0xC01AD1D8,16)
+c021eb6c	usb_audio_gains_init	V	0x11F03288..94 = 1.0 (from 0xC0275178), clear 0x11F032A4/A8
+c0228840	usb_rec_gain_apply	V	g=10^((RG-15)/20) ramped into 0x11F03288
+c0228878	usb_host_volume_apply	I	v in 1/256 dB: >=0 -> 1.0, >-40 dB -> 10^(v/5120), else 0 -> 0x11F0328C
+c02288f0	usb_monitor_balance_apply	V	MB split into (a,b), curve c021a880 51 steps -> 0x11F03290 / 0x11F03294
+c02339ec	db_to_linear	V	pow(10, x/20)
+c0208590	menu_list_model_fixup	V	if model flag 0xC02963AC != 1 remove R OUT POSITION (entry 3) from 0xC028AF78, count 19
+c01e4bd4	event34_eco_poweroff	V	if c0232758()==1 and c0225ac8()==0 -> c0291dcc -> c0233dec
+c0233dec	power_off_sequence	V	mute, LCD blank/off, GPIO49/48 low, GPIO77 high, sleep forever
+c021ef08	lcd_power_off	V	ST75256 0xAE, 0x95, 120 ms, GPIO64 low, 300 ms
+c0225c40	gpio77_set	V	c0290de8(0x4D, v)
+c0214490	wait_pump_ui_events	V	sleep in <=25 ms steps, call cb(event), re-post protected events from 0xC028B188
+c020c800	flash_wait_ready	V	0x05 RDSR, poll bit 0 with timeout
+c020c88c	flash_write_enable	V	0x06
+c020c8e0	flash_erase_4k	V	0x20 + 24-bit address
+c020c918	flash_page_program	V	0x02
+c020c994	flash_fast_read	V	0x0B + dummy
+c020c9f8	flash_erase_64k	V	0xD8

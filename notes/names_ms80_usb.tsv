@@ -1,0 +1,40 @@
+c01f2238	ms80_UsbAudioMode_get	V	MVK 0x2e68/MVKH 0x11f0/LDW: reads RAM 0x11F02E68; called by c0230b14 (= 60B+ c01fc2d8, hard-wired 0 there)
+c0230b14	ms80_UsbStart_readMode	V	CALLP c01f2238, STB B14[229], CALLP c0230af4 (= 60B+ c0237b34)
+c0230af4	ms80_UsbStart_postMode	V	flag!=0 -> c0202900(0) else c0202900(2) (= 60B+ c0237b14)
+c0202900	ms80_UsbTask_postMode	I	= 60B+ c01fac98 by call pattern
+c02027c0	ms80_UsbProfileStart	V	mode 0 PID 0x8C1 hooks B14[173]=c029ee20 B14[174]=c029eed8; mode 2 PID 0x8C0 (= 60B+ c01faaa0)
+c01ed574	ms80_UsbProfilePick	V	compares PID at 0xC026206E / 0xC0262212 (= 60B+ c01f5514)
+c029ed78	ms80_UsbTask	V	loop c029ed88 pends B14[39] bits 2/4/8/16 (= 60B+ c01fabe8)
+c029ee20	ms80_UsbAud_OutReadHook	V	window c029f2ec, copy fn FIFO[5], memset 0 on underrun, commit c029f260 (= 60B+ c01fb1a4)
+c029eed8	ms80_UsbAud_InWriteHook	V	window c029f2b8, copy fn FIFO[4], drop if no space, commit c029f240 (= 60B+ c01fb260)
+c029ef68	ms80_UsbAud_InWrite	V	calls B14[174] if set (= 60B+ c01fb2ec)
+c029ef88	ms80_UsbAud_OutRead	V	calls B14[173] if set (= 60B+ c01fb30c)
+c0295300	ms80_UsbIn_glue	V	c029ef68(0x11F00EF8,16) (= 60B+ c021e880)
+c0295314	ms80_UsbOut_glue	V	c029ef88(0x11F00F78,16) (= 60B+ c021e894)
+c029532c	ms80_UsbLoopback	V	copy 128 B OUT->IN buffer, no caller (= 60B+ c021e8ac)
+c029534c	ms80_UsbRec_toQ31	V	SMPY32 x master gain 0x11F0112C into 0x11F00EF8 (= 60B+ c021e8cc)
+c02953f4	ms80_UsbPlay_toFloat	V	0x11F00F78 Q31 -> float 0xC01A75E8 (= 60B+ c021e96c)
+c0295488	ms80_UsbMix	V	bus 0x11F00780, rec 0xC01A7668, gains 0x11F00ED8; calls c029534c, c02953f4 (= 60B+ c021e9f4)
+c022c960	ms80_UsbGainInit	V	6 floats 0xC0270270 -> 0x11F00ED8, clears 0x11F011B4/B8; callers c02308d4, c029710c (= 60B+ c021eb6c)
+c022c9c0	ms80_VecHelper	V	branch to c0231cc0 (= 60B+ c021eba8)
+c0296840	ms80_AudioBlock	V	per-block runner; USB calls at c02969e8/ec/f0 (= 60B+ c02941e0)
+c0296bc0	ms80_OutTrim	V	-3.8 dB trim, double 0x3FE4A941... (= 60B+ c0294520)
+c0296fc0	ms80_RampGain	V	(= 60B+ c0294920)
+c0296340	ms80_DacOutStage	V	(= 60B+ c0293ac0)
+c02955cc	ms80_TxRingWrite	I	ring 0x11F00400+idx*128, idx 0x11F011B4 mod 5 (= 60B+ c0293fc0)
+c0202af0	ms80_UsbAud_SetFormat	V	stores rate/format bytes in FIFO 0xC01A71E8, picks copy fns by subframe size
+c0202724	ms80_UsbAud_Config	V	class config: [11]=c029ee0c, [12]=B14[172] (16)
+c029ee0c	ms80_UsbAud_FbCallback	V	returns c029f140(x & 0xFFFF)
+c029f140	ms80_UsbFeedbackDelta	I	counter delta mod 2^24 per EP (0xC0292AC8/0xC0292C68); feedback measurement
+c029f2b8	ms80_UsbRing_AcqInWrite	V	via ops 0xC8FC89B8+0x44 (= 60B+ c01ff058)
+c029f2ec	ms80_UsbRing_AcqOutRead	V	via ops 0xC8FC89B8+0x3C (= 60B+ c01ff08c)
+c029f240	ms80_UsbRing_CommitIn	V	via ops +0x48
+c029f260	ms80_UsbRing_CommitOut	V	via ops +0x40
+c029ec20	ms80_UsbCopy_32	V	memcpy n*ch*4
+c029ec34	ms80_UsbCopy_In24	V	Q31 -> 3 bytes (top)
+c029ec78	ms80_UsbCopy_In16	V	Q31 -> 2 bytes (top)
+c029ecb4	ms80_UsbCopy_Out24	V	3 bytes -> 32 left-justified
+c029ed00	ms80_UsbCopy_Out16	V	2 bytes -> 32 left-justified
+c0213ee0	ms80_Swi_UsbInterrupt_fn	V	match of 60B+ c021b520 (32 votes)
+c0291ce8	ms80_MenuOrder	V	23 ids: 24,9,30,14,25,17,10,18,19,6,22,28,23,4,5,16,32,31,29,33,12,7,27
+c0270b34	ms80_FeedbackEpDesc	V	09 05 81 11 03 00 01 04 (FS) + HS variant (60B+ 0xC0275444)

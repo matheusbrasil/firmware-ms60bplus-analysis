@@ -1,0 +1,78 @@
+c01ae154	g_ui_mode	V	u32 0-4; written only by c021f3f8 (and init c021f458); read by c0291d80 (LDW)
+c01ae158	g_ui_mode_processed	V	c021f2f4 runs exit routine of this mode when != current, then copies current here
+c01ae15c	g_ui_base_mode	V	set by c021f240 only for modes {1,0} (list c0275768); used by c021f504 return
+c021f2f4	ui_process_mode_change	V	exit routine via table c02956d4, base-mode record, sync c01ae158
+c021f240	ui_record_base_mode	V	store mode in c01ae15c if it is 0 or 1
+c021f4c8	ui_get_base_mode	V	return *c01ae15c
+c021f4e0	ui_get_processed_mode	V	return *c01ae158
+c0296100	g_overlay_mask	V	layer-0 pop-up bitmask, bit n = overlay id n
+c0296108	g_overlay_timer	V	u32[31] ms remaining per id (0x7fffffff = until cleared)
+c02170cc	overlay_show_raw	V	set bit, store duration (wrapped by c020dbf0)
+c0217044	overlay_clear_raw	V	clear bit (wrapped by c020dc40)
+c02968d4	g_menu_cur_item	V	pointer to current MENU item descriptor (id = first word)
+c0296660	g_menu_list_cursor	V	s32; selected entry = value+1 in list c028af78
+c0296664	g_menu_list_count	V	20 on MS-60B+, 19 on other models
+c028af78	menu_list_items	V	20 item ids shown in the MENU carousel
+c0208590	menu_list_enter	V	once: drop R OUT POSITION entry when model != MS-60B+
+c0208534	menu_list_key	V	SCROLL/knob4 turn step cursor, footswitch/knob4 release open item
+c02083e8	menu_list_step	V	cursor step with wrap and slide animation
+c02084c0	menu_list_open	V	open selected item (NEW PATCH blank check)
+c02086f4	menu_list_draw	V	draw carousel entries, marker, position bar
+c0208744	menu_list_reset	V	cursor = 0 on MENU enter
+c0203218	menu_switch_item	V	exit old item (+0x14), enter new item (+0x10)
+c02030e0	menu_get_item_id	V	*g_menu_cur_item or 0xfff
+c02038f8	menu_item_bitmap	V	descriptor +4/+8/+0xc by style
+c0203288	menu_item_exit	V	back to list for setting items, else return to base mode
+c0291b30	get_model_index	V	return c02963ac (0 MS-50G+, 1 MS-60B+, 2 MS-70CDR+)
+c025d250	bmp_menu_tuner	V	86x80 "TUNER" picture of unused menu item 2
+c020df10	popup1_show	V	pop-up 1 for 1500 ms, value -> c0296634; no callers
+c020df30	popup3_show	V	pop-up 3 for 2000 ms, value -> c029662c; no callers
+c020de14	popup10_show	V	pop-up 10 for 2000 ms; no callers
+c020de40	popup11_show	V	pop-up 11 for 1000 ms; no callers
+c020dee8	popup15_show	V	pop-up 15 (chain position strip) for 1000 ms
+c01dba54	draw_popup1_effect_name	I	installed-effect bitmap and name (dormant)
+c01db788	draw_popup3_empty	V	empty function
+c01da62c	draw_popup10_settings_page	I	rows Lo/Mid/Hi/Vol/OUTPUT/CALIB/TYPE/FLAT from c028ab58 (dormant)
+c01db98c	draw_popup11_offscreen	V	22x46 bitmap at x=234, fully clipped (dormant)
+c01db6a4	draw_popup15_chain_strip	V	frame (1,71,158) + chain mini-map at y 89/87
+c0203ae4	draw_chain_minimap	V	n blocks 16x22, pitch 24, centred; numbers, edit-slot invert, R OUT tap
+c0203940	draw_chain_rout_tap	I	R OUT branch marker in mini-map
+c0204114	draw_chain_minimap_model	V	c0203ae4 on MS-60B+, c0203f74 otherwise
+c01d9ed8	home_scroll_slot	V	HOME SCROLL press: select slot, show pop-up 15
+c01d9958	home_scroll_slot_repeat	V	HOME SCROLL repeat: same, show pop-up 15
+c01c4938	draw_home_effect	V	draw one effect picture centred on x
+c01c4538	draw_zic_large	V	load ZIC, blit image 2 (102x128) at x-51, footswitch-mode marker
+c01c3140	zic_filename	V	"<effect>.ZIC" or "IR.ZIC" for category 0x1b
+c01c31b8	zic_read	V	read up to 0x1000 bytes into buffer c0197be8
+c01c3218	zic_header	V	read w1,h1,w2,h2,flag bytes at +8..+16
+c0197be8	g_zic_buf	V	ZIC file buffer
+c01c44c8	effect_is_linesel	V	effect file name == "LINESEL"
+c01c4794	effect_fs_mode	I	footswitch mode 0-3 (UnLATCH compare)
+c01e1ec4	draw_home_selected_slot	I	selected effect with parameter values (tables c0273030..c027306c)
+c01d6b70	chain_reversed	V	returns constant 1
+c022f48c	lowbatt_flush_hook	V	replace frame with LOW BATTERY! when c022f3e4
+c022f3e4	lowbatt_should_show	V	level 0, counter>=1, 3 s since key, not tuner
+c022f464	draw_low_battery	V	160x128 bitmap c02512e8
+c022f440	lowbatt_key_seen	V	store key time c0296800
+c0229640	battery_level_get	V	level c0296794, 4 on external power
+c02512e8	bmp_low_battery	V	"LOW BATTERY!" full screen
+c01fc2e4	settings_get_f27_output	V	f27 OUTPUT AMP/LINE (11F03FAC)
+c01fc030	settings_set_f27_output	V	store f27
+c0220e8c	output_amp_line_key	V	f27 = (event == 6), rerun c01f89d4
+c022102c	output_amp_line_draw	V	AMP / LINE choice bitmaps (table c028b8b0)
+c01fc340	settings_get_f30_library_sound	V	f30 (11F03FB8)
+c01fc08c	settings_set_f30_library_sound	V	store f30
+c0223218	browser_enter_mute_others	V	save slot on/off, force browsed slot on, others off if f30 == 0
+c0223140	browser_exit_restore	V	restore slot on/off after effect browser
+c0295878	g_patch_edit	V	current patch edit buffer; PRM2 words at +0x39c
+c01f1eec	prm2_pack	V	pack 33 words at patch+0x39c into 32 bytes (widths c026ea78)
+c026ea78	prm2_field_widths	V	33 field widths
+c028b2a8	prm2_slotmask_ptrs	V	11 pointers to PRM2 slot-mask words (classes 0-10)
+c01f1558	prm2_slotmask_set	V	set/clear slot bit in class mask
+c01f1914	prm2_slotmask_test	V	test slot bit in class mask
+c01f17e4	prm2_slotmask_get	V	get class mask
+c01f12ac	prm2_slotmask_put	V	store class mask
+c01f16a0	prm2_reset_slot_sequence	V	fields 8-12 = 0..4, select slot 0
+c01f1294	patch_set_rout_position	V	PRM2 field 13
+c01f17cc	patch_get_rout_position	V	PRM2 field 13
+c01f16ec	patch_get_level	I	PRM2 field 7 (c0295c30)
