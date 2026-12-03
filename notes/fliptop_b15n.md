@@ -26,6 +26,12 @@ Bass, Middle and Treble are 11-step tables (knob 0..10): per step a frequency, g
    Gain-dependent attenuation table `B15N_Gain_DWN_ATT_dB_tbl` (11 steps).
 4. Decimate, then the cabinet: `Fx_DynIR` / `Fx_DynIR_DataMix_core` / `_firProc` convolve the 3 x 512-float .ZIR
    (blend of three responses, `Fx_UpdateIR`) and `Fx_CabMix_edit` mixes amp and cabinet.
+   The blend is level-dependent ("dynamic IR"), not a knob [V structure, I exact pair order]: `Fx_DynIR` takes the
+   peak of each block going into the cabinet, maps it with four thresholds onto a position (quiet: response 1,
+   middle: response 2, loud: response 3, linear crossfades between them), limits how fast the position moves, and
+   recomputes the three weights (each with its own small gain, one-pole smoothed) into one 512-tap filter per block.
+   Mode/submode words in `_Fx_DynIR_Coe_int` (copied to the slot) also allow a fixed response 1, 2 or 3; no edit
+   handler changes them, so FLIPTOP always runs the dynamic mode. The Cabinet knob only sets the amp/cabinet mix.
 
 ## 4. What this means for a better model
 - One clipper, no level-dependent bias, no separate power stage, no sag: the dynamic behaviour of a B-15 (preamp
