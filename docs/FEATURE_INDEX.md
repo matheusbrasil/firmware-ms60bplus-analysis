@@ -25,6 +25,7 @@ device, [I] inferred, [?] open.
 | .ZD2 effects | Loader FUN_c01cb9cc; container layout and checks against the 99 stock effects; 6 slots of 80 KB. | `REPORT.md` 6 |
 | DSP budget | The firmware sums each effect's declared load against 270. About 230 cycles per unit (fit over the stock effects, confirmed on the pedal). Per-effect table. | `notes/dsp_budget.md`, `notes/dsp_budget_table.txt`, `notes/dsp_fit.out` |
 | Cabinet IRs | Amp-class effects get their .ZIR loaded into a per-slot buffer (3 x 512 taps) at chain rebuild; DynIR mixing and make-down gains. | `notes/ir_path.md` |
+| Stock amp example: FLIPTOP | Structure of the stock B-15-style amp effect (B15N_1U.ZD2): mono input, pre-emphasis, 4x oversampled tone stack and single asymmetric clipper, DynIR cabinet; cost dspload 103.56. Structure only, no coefficient values. | `notes/fliptop_b15n.md` |
 | User IRs | MS-80IR+ import path present but unconnected on the MS-60B+; custom-IR support added by the 8D test firmware. | `notes/ir_path.md`, `notes/ms80_ir.md`, `notes/ir_firmware_patch.md` |
 | Tuner | Audio-side zero-crossing detector (stage 11), task-side estimator, needle and cents, tuner types, shared pitch service for effects. | `notes/tuner.md` |
 | Looper (dormant) | A built-in "effect" with a state machine and per-slot memory; present in shared code but not offered on the MS-60B+. | `notes/looper.md` |
