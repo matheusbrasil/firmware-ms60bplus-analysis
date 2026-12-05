@@ -264,7 +264,7 @@ veneer c0238CE0 with the target in B31: this is very likely the effect-kernel ca
 | 1 | c0208750 | c028B3F0 | none (hidden) | handlers c0208590.. [?] |
 | 2 | c0239840 | c028B798 | picture only | [?] |
 | 3 | c022e750 | c028B7BC | USB AUDIO | MONITOR BALANCE (0-100, not saved), RECORDING GAIN f8 (0-30), USB AUDIO mode (not saved) |
-| 4 | c02353c8 | c028B60C | BACKLIGHT | most likely f17 (display/indicator style, 0-2) [I] |
+| 4 | c02353c8 | c028B60C | BACKLIGHT | f17 NORMAL/BRIGHT = backlight palette brightness [V] (notes/backlight_color.md) |
 | 5 | c0232c10 | c028B630 | CONTRAST | f4 (4 bits, default 5) -> lcd_set_contrast |
 | 6 | c02317e4 | c028B774 | AUTO SAVE | f3 (0/1) |
 | 7 | c0223fcc | c028B7E0 | VERSION | read-only (SYSTEM / PRESET / BOOT / CHECKSUM) |
@@ -273,7 +273,7 @@ veneer c0238CE0 with the target in B31: this is very likely the effect-kernel ca
 | 10 | c0201648 | c028B4A4 / c028B4C8 | COPY PATCH / SAVE PATCH | patch store (one routine, two descriptors) |
 | 11 | c0221110 | c028B6E4 | OUTPUT | two-way choice with SCROLL left/right = f27 [I]; re-runs slot order |
 | 12 | c0220844 | c028B4EC | FACTORY RESET | confirm -> FUN_c022c1d4 |
-| 13, 15 | - | - | empty | |
+| 13, 15 | - | - | empty (phase 8E uses 15 for LIGHT COLOR, notes/backlight_color.md) | |
 | 14 | c01fa854 | c028B6C0 | MOVE EFFECT | effect order in the chain |
 | 16 | c02313ec | c028B57C | ECO MODE | f5 (0/1) |
 | 17 | c0210718 | c028B45C | REVERT PATCH [I reading] | reload the stored patch |

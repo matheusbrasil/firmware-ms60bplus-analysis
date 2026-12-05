@@ -78,7 +78,7 @@ Custom .ZD2 effects are the lowest-risk way to add features. Use StompHacks' too
 
 ## Level 3: modified firmware
 
-The process used for every test firmware so far (phases 4, 5, 6, 7, 8, 8b, 8c and 8D, all installed and
+The process used for every test firmware so far (phases 4, 5, 6, 7, 8, 8b, 8c, 8D, 8E and 8E2, all installed and
 reverted or kept on the test unit):
 
 1. **Offline first.** Every change is designed, built and checked on the PC against an image extracted from your

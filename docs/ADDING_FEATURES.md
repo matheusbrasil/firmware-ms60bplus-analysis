@@ -45,6 +45,7 @@ Regions already used (do not reuse them; they are taken by the published test fi
 | c025d250-c025da5f | 2,064 B | pictures of unreachable menu items | phase 7 item pictures |
 | c01dcda0-c01dce9f, c01dcee0-c01dd07f | 672 B | the on-pedal WAV import driver and converter (SysEx 64 27, never used on the MS-60B+; the driver entry is now an error stub) and the dead user-IR playback loader c01dd048 | phase 8D custom-IR code |
 | c02027c0-c020283f | 128 B | routine only called from the old menu code | phase 8D `cir_in_chain` |
+| c01dc4a0-c01dc67f, c01dc720-c01dcd7f | 480 + 1,632 B | helpers of the WAV import driver, without callers since 8D | phase 8E2 LIGHT COLOR code, bitmaps, MENU list |
 
 Still free and noted as dead: the rest of the user-IR loader c01dc698, c01dc6c0-c01dc71f (`notes/usb_menu_port.md`
 section 6).
@@ -127,3 +128,15 @@ Use a placement script (pattern: `build.py` in each phase folder of the firmware
   The code sits in the space of the unused WAV import command.
 - **How the iterations were found.** Each one (8 -> 8b -> 8c -> 8D) was driven by a live read-only RAM check
   (SysEx 03) of what the slot buffers really held. Read the device state rather than guessing.
+
+## Worked example D: fixed backlight colour (phase 8E/8E2; `notes/backlight_color.md`)
+
+- **Finding.** Every colour change goes through one setter, c022e780(0, idx); its callers were listed from all
+  CALLPs to it (no data word points at it). The tuner calls it directly, so it can be left out by simply not
+  redirecting its two call sites.
+- **Change.** A 20-instruction wrapper replaces the colour unless it is 0 (off); the seven non-tuner CALLPs point
+  to it. A new MENU item in the empty id 15 reuses the single-value screen, with the choice kept in the dormant
+  settings field 18 (saved by the firmware's own changed-settings check). The menu list grows to 23 as in phase 7.
+- **Lessons.** A predicted VERSION checksum only holds if the file system did not change in between: after the
+  install, a read-only flash dump proved the image instead. A 7-letter value ("DYNAMIC") overran the value line;
+  6 letters is the limit of that font, hence 8E2 with "AUTO".

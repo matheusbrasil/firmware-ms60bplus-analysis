@@ -508,6 +508,29 @@ User interface
 - Not done: stereo IRs, IRs longer than 1,536 taps (the slot buffer is the limit), and an IR in a slot other than
   these three effects.
 
+### Backlight colour and phase 8E: fixed colour (2026-12-05; notes/backlight_color.md) [V; installed and confirmed on the unit 2026-12-05]
+- How it works today:
+  - The RGB backlight is driven by three eHRPWM duty channels, all set through one function, c022e780(0, idx).
+  - There are 16 palette colours.
+  - MENU > BACKLIGHT (settings field 17) is NORMAL/BRIGHT and picks between two palettes, the second at about 2x
+    the duty. The old reading "display/indicator style" was wrong.
+  - Colours by screen: an effect slot shows the colour of its category (c02266d8 -> c0226540), menus and start-up
+    show white, and the tuner shows green when in tune and white otherwise.
+- Phase 8E (build/ledcolor8e, on top of 8D): a new MENU item LIGHT COLOR (id 15, right after BACKLIGHT).
+  - Values: DYNAMIC (stock) or one of WHITE, RED, ORANGE, YELLOW, GREEN, CYAN, TEAL, BLUE, VIOLET, PINK.
+  - The choice is stored in the dormant settings field 18, which the firmware's own changed-settings check saves.
+  - The 7 non-tuner colour calls go through a wrapper that substitutes the fixed colour. The tuner and the
+    blank (off) call are untouched.
+  - BACKLIGHT NORMAL/BRIGHT still sets the brightness.
+  - New code and our own bitmaps (1.5 KB) sit in the dead helpers of the WAV import driver that 8D removed.
+  - 1,478 bytes differ from 8D. MAIN sha256 1baf2c8c..., updater 9e46be8d...
+  - Expected VERSION CHECKSUM was the 8D value + 0x355D; the pedal shows 1292 because the file system had changed
+    since the 3D23 reading. Read-only dumps (pedal/post8e_a/b.bin, identical) show MAIN = the 8E image byte for byte
+    and their five-range sum is 1292, so 8E is installed [D].
+- Live test [D]: all 10 colour names match, so the R/G/B order is confirmed. Fixed colour holds across effects and
+  MENU, NORMAL/BRIGHT sets its brightness, the tuner keeps white/green, and the choice survives a power cycle. "DYNAMIC" overran the value line;
+  phase 8E2 (build/ledcolor8e2) renames it AUTO; installed 2026-12-05, CHECKSUM 12E5 as predicted [D] (current).
+
 ### Published for community testing (2026-12-01; notes/ir_firmware_patch.md section 17)
 - Effects and Manager: https://github.com/matheusbrasil/customir (MIT).
   - Source and tools only; release v1.0 carries the built effects and the Manager exe.

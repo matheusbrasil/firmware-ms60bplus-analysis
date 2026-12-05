@@ -38,8 +38,9 @@ Decoder: tools/sys_settings.py. Setters are FUN_c01fbXXX (store the word), gette
 | 12 | 2 | 11F03F70 | flat tuning | 0 | [V] sub 0x0E -> c0227764; [I] meaning |
 | 13-15 | 7 each | 11F03F74-7C | global output EQ Lo / Mid / Hi (0-100) | 50, 50, 50 | [V] menu rows c028AB58 (labels Lo/Mid/Hi) |
 | 16 | 2 | 11F03F80 | BATTERY TYPE (0-2: ALKALINE / Ni-MH / LITHIUM) | 0 | [V] getter c01fc294 picks the threshold row in battery_level_update c0229670; [I] order of names |
-| 17 | 2 | 11F03F84 | display/indicator style (picks table c0267CA0 when 1) | 0 | [I] FUN_c022e780 |
-| 18-25 | 1-7 | 11F03F88-A4 | dormant in 1.20 (no reader/writer except pack/unpack/reset); ranges fit rhythm/looper | 0,0,80,0,1,0,80,1 | [V] unused; [I] purpose |
+| 17 | 2 | 11F03F84 | BACKLIGHT brightness: 0 NORMAL / 1 BRIGHT (palette c0267e30 / c0267ca0) | 0 | [V] menu id 4, FUN_c022e780 (notes/backlight_color.md) |
+| 18 | 7 | 11F03F88 | phase 8E/8E2 only: LIGHT COLOR (0 AUTO, called DYNAMIC in 8E; 1-10 fixed colour); dormant in stock 1.20 | 0 | [V] build/ledcolor8e (notes/backlight_color.md) |
+| 19-25 | 1-7 | 11F03F8C-A4 | dormant in 1.20 (no reader/writer except pack/unpack/reset); ranges fit rhythm/looper | 0,0,80,0,1,0,80,1 | [V] unused; [I] purpose |
 | 27 | 1 | 11F03FAC | two-way option toggled with SCROLL left/right; re-runs slot order | 1 | [I] FUN_c0220e8c / FUN_c022102c |
 | 28 | 1 | 11F03FB0 | OUTPUT SETTING (AMP/LINE) | 1 | [V] getter used by menu FUN_c0230074 ("OUTPUT SETTING") |
 | 29 | 1 | 11F03FB4 | USB CONNECT power choice (USB bus power); drives GPIO 0x4E | 0 | [V] set by USB CONNECT pop-up FUN_c022c580 and by FUN_c01d7488 from GPIO17/84; read by update arm via FUN_c01fc36c |
@@ -204,8 +205,8 @@ expiry action; checksum's sixth table entry; id 103 contents; condition for the 
   "If OFF, all PEDAL-EFX will be deleted") and by FUN_c01d5ce4 / FUN_c01f66f0, where f7 == 0 makes the
   pedal-effect slot checks pass. No direct setter caller found (set through the screen's confirm path [I]).
 - USB CONNECT (FUN_c022c678) is a status pop-up (cable/data check), not a stored setting [I].
-- f17 [I]: selects between two indicator tables in FUN_c022e780 (c0267CA0 when 1, else c0267E30/c0274B9C,
-  33 levels): a display/LED style option.
+- f17 [V] = MENU > BACKLIGHT NORMAL/BRIGHT: selects the backlight palette in FUN_c022e780 (c0267CA0 when 1,
+  else c0267E30; 33 entries of 3 eHRPWM duties). See notes/backlight_color.md.
 - f30 [?]: read by FUN_c0223218 (chain rebuild after an effect change).
 - f18-f25: no reader or writer by name, and no data pointers to their setters: not used by the 1.20 code
   except through the generic pack/unpack and reset table [V]. Their ranges (0-64, 0-2, 0-100/80, 0-1, 0-1/1,

@@ -40,7 +40,8 @@ device, [I] inferred, [?] open.
 | Graphics and text | Drawing primitives, fonts, bitmap format (page-major 1-bpp), how screens are composed. | `notes/ui.md` 2, 11; `tools/ui_bitmaps.py` |
 | Input | Knob encoders, key scan every 1 ms, footswitch press/release and long-press events, per-screen key tables. | `notes/ui.md` 3, 7; `tools/ui_tables.py` |
 | Screens and modes | Mode word (HOME, patch list, effect browser, MENU, TUNER), overlays and pop-up bits, transitions, parameter view and paging, HOME layout. | `notes/ui.md` 4, 9, 11; `notes/residue_ui.md` |
-| MENU | The item list (20 entries on the MS-60B+), descriptors and the single-value setting screen. | `notes/ui.md` 8, `notes/usb_menu_port.md` 3-4 |
+| MENU | The item list (20 entries on the MS-60B+; 22 with phase 7, 23 with 8E2), descriptors and the single-value setting screen. | `notes/ui.md` 8, `notes/usb_menu_port.md` 3-4 |
+| Backlight colour | RGB backlight on three eHRPWM duties set by one function (c022e780) from a 16-colour palette; effect-type colour per slot, white in menus, green/white tuner; MENU > BACKLIGHT picks the brightness palette. The 8E2 test firmware adds MENU > LIGHT COLOR (fixed colour). | `notes/backlight_color.md` |
 | Live UI state | RAM words for read-only live watching over SysEx 03. | `notes/residue_ui.md` 7, `tools/zui.py`, `zpoll.py`, `zwatch.py` |
 
 ## Control and data
