@@ -34,6 +34,7 @@ on its read-only allowlist, and opens files with the lookup-only flag. Close oth
 | `zprobe.py` | identity plus a file-system directory walk |
 | `zmem.py` | DSP memory read via the undocumented SysEx 03; SDRAM and on-chip RAM only, peripheral registers refused |
 | `zui.py`, `zpoll.py`, `zevents.py`, `zwatch.py`, `zslots.py` | live UI state, pop-ups, last key event, RAM snapshots and diffs, per-slot delay activity, all via 03 |
+| `gr_probe.py`, `gr_record.py`, `gr_scan.py` | compressor gain-reduction study: print one slot's gain word live, record all slots' state and coefficient buffers (~10 frames/s), list gain-like words offline (`notes/gr_meter.md`) |
 
 ## Image and format tools (offline)
 

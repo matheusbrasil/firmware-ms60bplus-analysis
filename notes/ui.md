@@ -447,6 +447,15 @@ Base-screen drawer FUN_c01f2100(layer, mode) -> table c0295760:
   (per-slot flags and remaining-time words), decrements active timers and clears the overlay bit when
   a timer expires, then requests a redraw. This is the expiry side of FUN_c020dbf0 (show overlay for N ms).
 
+## 14b. Red LED (2026-12-22, from notes/gr_meter.md section 2) [V code, D behaviour]
+- The red LED between the MEMORY switches is GPIO 25, on/off only (no PWM). `c0225c84(0, on)` writes it.
+- Wanted state = bit 0 of byte c02962e0, set by `c021d820(0, bit)` from the same screen routines that set the
+  backlight (c01f2594, c01f2610, c01f26c8, c01f27e4, c0221244, c0221274, c022128c).
+- The periodic `c021d734` (every >= 16 ticks, called from c02917b8) runs the blink table c02962e8 (`c021e520`,
+  16-byte entries, type 2 = blink [I]) and writes GPIO 25 when the state changes.
+- Behaviour seen by the user: shows the selected effect's on/off; blinks at the tempo while the SFX BPM effect is
+  selected.
+
 ## 15. Final summary: confirmed / inferred / unknown
 Confirmed [V]:
 - Display controller, framebuffers, flush, primitives, fonts; input events, encoders (pins, decoder,

@@ -1,6 +1,6 @@
 # ZOOM MS-60B+ System v1.20 – firmware analysis
 
-Static analysis of the update package, plus a read-only session with a real MS-60B+ (firmware 1.20, bootloader 1.00) over USB-MIDI. The analysis itself wrote nothing to the device: the client (tools/zmidi.py) only sends commands from a read-only allowlist, and files are opened with the lookup-only flag. See section 0 for what the device session established. Later, with the user's approval for each step, modified firmware and custom effects were installed (section 14: USB audio and custom user IRs); the pedal no longer runs stock 1.20, and Zoom's original updater restores it.
+Static analysis of the update package, plus a read-only session with a real MS-60B+ (firmware 1.20, bootloader 1.00) over USB-MIDI. The analysis itself wrote nothing to the device: the client (tools/zmidi.py) only sends commands from a read-only allowlist, and files are opened with the lookup-only flag. See section 0 for what the device session established. Later, with the user's approval for each step, modified firmware and custom effects were installed (section 14: USB audio, custom user IRs, fixed backlight colour); the pedal no longer runs stock 1.20, and Zoom's original updater restores it.
 Confidence tags: [V] read directly from the file's bytes or code; [D] confirmed on the real device; [I] inferred, consistent with the evidence; [?] unknown.
 This replaces the earlier notes (kept in REPORT_history.md), some of which were wrong (see section 11).
 
@@ -301,6 +301,7 @@ Device tools (read-only; run with the pedal connected over USB, python -I, from 
 | pedal/flash_a.bin, flash_b.bin | the two identical 8 MB dumps; pedal/boot.bin is the bootloader region |
 | pedal/boot.c, boot_clean.c, boot.dis, boot2.dis | bootloader decompile and disassembly (FN_SRC=pedal/boot_clean.c makes tools/fn.py browse it) |
 | pedal/zd2_table.txt | all 99 effects: ID, name, group, class, DSP load, loaded size |
+| tools/gr_probe.py [S] [OFF], tools/gr_record.py OUT [S], tools/gr_scan.py REC | compressor GR study: print a gain word live, record all slots' state + coefficient buffers (~10 frames/s), list gain-like words offline (notes/gr_meter.md) |
 
 Ghidra needs the community ghidra-c6000 extension (already installed here); the launcher class lives in C6Ais.jar inside that extension's lib folder.
 
@@ -531,18 +532,40 @@ User interface
   MENU, NORMAL/BRIGHT sets its brightness, the tuner keeps white/green, and the choice survives a power cycle. "DYNAMIC" overran the value line;
   phase 8E2 (build/ledcolor8e2) renames it AUTO; installed 2026-12-05, CHECKSUM 12E5 as predicted [D] (current).
 
+### Compressor gain-reduction meter: study (2026-12-22; notes/gr_meter.md) [V static, D live; nothing built]
+- Goal (user): show a compressor's gain reduction (GR) on the display, as backlight colour, or on the red LED.
+  The user wants it exact, like a hardware compressor's meter, so the effects' own gain values are read rather
+  than estimated from levels around the slot.
+- Where effects keep data: the instance record of slot k (0x11F02C00 + k*0x18) points to its coefficients
+  (0x11F00000 + k*0x348) and state (0x11F01400 + k*0x2A0); the slot's effect id is at 0x11F03AF8 + k*0x54 + 4.
+  The kernel loop calls each slot through `CALLP c0238ce0` at c0294324, a possible hook point.
+- A GR source was found for all 9 compressors on the pedal (8 stock + the user's FETCOMP; SQUEAK5G is a drive):
+  - one stored, smoothed linear gain, GR = 20*log10(g), confirmed in code and live: 1176 LIMITER (state +0x18),
+    160 Comp and Glam Comp (state +0x0C), BlackOpt (state +0x10), OptComp (state +0x08);
+  - DYN Comp: an OTA model, audio x c^2 with c = coef +0x18, GR = 40*log10(c) [I];
+  - MB Comp: one gain per band at state +0x1D0 / +0x1D4 [D, not traced in code];
+  - DualComp: circuit model, one gain per band at state +0x00 / +0x04, band order and rest value unconfirmed [I];
+  - FETCOMP (MBFETCMP, the user's own effect): no stored gain; computed from envelope (state +0x00), IN
+    (state +0x08, threshold = -60*IN dB) and ratio slope (state +0x4C) [V, D].
+- Red LED: GPIO 25, on/off only (c0225c84; state byte c02962e0; blink table c02962e8 run by c021d734).
+  Backlight: any RGB duty via c022c400. Screen: free strips left and right of the effect picture.
+- Read-only tools: tools/gr_probe.py, gr_record.py, gr_scan.py (section 12). Knob ranges as the pedal shows
+  them: notes/gr_meter.md section 6.
+- Parked by the user (2026-12-22, "Not now"): no phase 8F design or build yet.
+
 ### Published for community testing (2026-12-01; notes/ir_firmware_patch.md section 17)
 - Effects and Manager: https://github.com/matheusbrasil/customir (MIT).
   - Source and tools only; release v1.0 carries the built effects and the Manager exe.
   - No ZOOM files and no IRs.
 - Firmware: https://github.com/matheusbrasil/unofficial-zoom-ms60bplus-firmware (MIT), as a patcher with no ZOOM
-  code. It turns the user's own official MS-60B+ 1.20 updater into the tested 8D test updater, byte for byte.
+  code. It turns the user's own official MS-60B+ 1.20 updater into the tested test updater, byte for byte: 8E2 by
+  default since 2026-12-05 (commit a8a8e46), 8D with `--8d`.
   - It applies our 1,200 bytes and copies the four MS-80IR+ menu pictures from the user's MS-80IR+ 1.10 updater.
   - It checks every input and output by SHA-256.
   - 2026-12-01 fix (commit 1d1b393): the patcher's slot loop no longer reads the INFO section header as a slot.
     MAIN and the output were never affected.
   - `docs/CHANGES.md` there lists every change against 1.20: phase 5 USB audio, phase 7 menu items, phase 8D
-    custom IRs.
+    custom IRs, phase 8E2 LIGHT COLOR.
 - Analysis: https://github.com/matheusbrasil/firmware-ms60bplus-analysis (MIT): this report, the notes, name
   tables and tools.
   - Added guides for the safe path, adding features (phases 5, 7 and 8D as worked examples) and working with AI
